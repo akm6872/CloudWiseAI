@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Cost Intelligence</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <script src="user-profile.js" defer></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #0b131e; color: #ffffff; display: flex; min-height: 100vh; font-size: 14px; }
+    
+    .sidebar { width: 220px; background: #0c1622; border-right: 1px solid #1a2638; padding: 20px; flex-shrink: 0; }
+    .brand { font-weight: 700; color: #20c997; font-size: 16px; margin-bottom: 30px; display: block; }
+    .nav-list { list-style: none; }
+    .nav-item { margin-bottom: 8px; }
+    .nav-link { color: #8a99ad; text-decoration: none; font-size: 13px; display: block; padding: 10px; border-radius: 6px; }
+    .nav-link:hover, .nav-link.active { color: #ffffff; background: #162232; }
+
+    .main-content { flex-grow: 1; display: flex; flex-direction: column; }
+    header { height: 60px; border-bottom: 1px solid #1a2638; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+    .user-badge { font-size: 12px; background: #162232; padding: 6px 12px; border-radius: 15px; color: #8a99ad; }
+    .user-badge strong { color: #fff; }
+    .content { padding: 30px; }
+
+    .card { background: #111a28; border: 1px solid #1e2d42; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    td { padding: 12px 10px; border-bottom: 1px solid #162232; font-size: 13px; }
+    .btn { background: #0d8a6a; border: none; color: #fff; padding: 8px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+    input[type="number"] { padding: 6px; background: #0c1622; border: 1px solid #2a3c54; color: #fff; border-radius: 4px; }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <span class="brand">CloudWise AI</span>
+    <details class="profile-menu" data-user-profile>
+      <summary data-profile-name>CloudWise user</summary>
+      <div class="profile-details">
+        <div class="profile-detail"><span class="profile-detail-label">Email</span><span class="profile-detail-value" data-profile-email>Not provided</span></div>
+        <div class="profile-detail"><span class="profile-detail-label">Phone</span><span class="profile-detail-value" data-profile-phone>Not provided</span></div>
+        <div class="profile-detail"><span class="profile-detail-label">Current country</span><span class="profile-detail-value" data-profile-country>Not provided</span></div>
+      </div>
+    </details>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+      <li class="nav-item"><a href="cost.html" class="nav-link active">Cost Intelligence</a></li>
+      <li class="nav-item"><a href="resources.html" class="nav-link">Resource Analytics</a></li>
+      <li class="nav-item"><a href="recommendations.html" class="nav-link">AI Recommendations</a></li>
+      <li class="nav-item"><a href="alerts.html" class="nav-link">Alerts & Anomalies</a></li>
+      <li class="nav-item" style="margin-top: 20px;"><a href="storage-choice.html" class="nav-link">Settings</a></li>
+      <li class="nav-item"><a href="index.html" class="nav-link sign-out-link">Sign out</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <header>
+      <div></div>
+      <div class="user-badge">
+        <button class="theme-toggle" type="button">☀️ Light mode</button>
+        Welcome, <strong>Abhijeet Shinde</strong> &nbsp;|&nbsp; Demo data — no credentials used
+      </div>
+    </header>
+
+    <div class="content">
+      <h2 style="margin-bottom: 20px; font-weight: 600;">Cost</h2>
+      
+      <div class="grid-2">
+        <div class="card">
+          <span style="color: #8a99ad; font-size: 12px;">Current Expenditure</span>
+          <h1 style="font-size: 32px; margin: 8px 0 20px 0;">$4,438.06</h1>
+          <h4>Historical Cost</h4>
+          <div style="height: 180px; background: #0c1622; margin-top: 15px; border-radius: 4px; display: flex; align-items: flex-end; gap: 6px; padding: 10px;">
+            <div style="height: 80%; background: #fd7e14; flex: 1;"></div>
+            <div style="height: 75%; background: #fd7e14; flex: 1;"></div>
+            <div style="height: 85%; background: #fd7e14; flex: 1;"></div>
+            <div style="height: 90%; background: #fd7e14; flex: 1;"></div>
+            <div style="height: 100%; background: #fd7e14; flex: 1;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h4>Cost Breakout</h4>
+            <table>
+              <tr><td>Compute</td><td style="text-align: right; font-weight: bold;">$3,000.00</td></tr>
+              <tr><td>Storage</td><td style="text-align: right; font-weight: bold;">$900.00</td></tr>
+              <tr><td>Data Transfer</td><td style="text-align: right; font-weight: bold;">$538.00</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Cost Calculator</h4>
+        <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px;">
+          <label style="font-size: 12px; color: #8a99ad;">Monthly compute hours:</label>
+          <input type="number" value="100" />
+          <button class="btn">Estimate</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Storage Capacity Planner</h4>
+        <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px;">
+          <label style="font-size: 12px; color: #8a99ad;">How much do you want to store?</label>
+          <input id="storageCapacity" type="number" min="0" step="1" value="10" aria-label="Storage capacity in gigabytes" />
+          <span style="font-size: 12px; color: #8a99ad;">GB</span>
+          <button id="calculateStorage" class="btn" type="button">Calculate</button>
+        </div>
+        <p id="storageEstimate" aria-live="polite" style="font-size: 12px; color: #20c997; margin-top: 12px;">Estimated storage cost: $1.20/month</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const storageCapacity = document.getElementById('storageCapacity');
+    const storageEstimate = document.getElementById('storageEstimate');
+    const savedStoragePlan = JSON.parse(localStorage.getItem('cloudwiseUserProfile') || '{}');
+    const savedCapacity = Number.parseFloat(savedStoragePlan.storage);
+    const tierRates = { premium: 0.15, standard: 0.1, infrequent: 0.06, archive: 0.02 };
+    const storageRatePerGb = Number(savedStoragePlan.providerRate || savedStoragePlan.storageRate)
+      || tierRates[savedStoragePlan.storageTier]
+      || 0.12;
+
+    if (Number.isFinite(savedCapacity) && savedCapacity >= 0) {
+      storageCapacity.value = String(savedCapacity);
+    }
+
+    function updateStorageEstimate() {
+      const capacity = Number(storageCapacity.value);
+      if (storageCapacity.value.trim() === '' || !Number.isFinite(capacity) || capacity < 0) {
+        storageEstimate.textContent = 'Enter a storage amount of 0 GB or more.';
+        return;
+      }
+
+      const monthlyCost = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD'
+      }).format(capacity * storageRatePerGb);
+      storageEstimate.textContent = `Estimated storage cost: ${monthlyCost}/month`;
+    }
+
+    storageCapacity.addEventListener('input', updateStorageEstimate);
+    document.getElementById('calculateStorage').addEventListener('click', updateStorageEstimate);
+    updateStorageEstimate();
+  </script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

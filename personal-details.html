@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudWise AI - Personal Details</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --page-bg:#f0f4f8;
+  --card-bg:#ffffff;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#cbd5e1;
+  --control-bg:#ffffff;
+}
+body{
+  margin:0;
+  padding:24px;
+  background:var(--page-bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+}
+.top-bar{position:fixed;top:20px;right:20px}
+.theme-toggle{
+  padding:8px 12px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:var(--card-bg);
+  color:var(--text);
+  font-size:12px;
+  cursor:pointer;
+}
+.back-link{
+  display:inline-block;
+  margin-bottom:20px;
+  padding:8px 12px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--card-bg);
+  color:var(--text);
+  font-size:12px;
+  text-decoration:none;
+  font-weight:bold;
+}
+.card{
+  width:min(620px,100%);
+  background:var(--card-bg);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:30px;
+  box-shadow:0 4px 20px #0001;
+}
+.step{
+  color:#0d8a6a;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+h1{font-size:24px}
+p{color:var(--muted);font-size:14px;line-height:1.5}
+.field{display:grid;gap:7px;margin:16px 0}
+label{font-size:13px;font-weight:bold}
+input{
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  font-size:14px;
+  background:var(--control-bg);
+  color:var(--text);
+}
+button{
+  padding:12px 16px;
+  border:0;
+  border-radius:6px;
+  background:#0d8a6a;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+form button{width:100%;margin-top:14px}
+body.dark-theme{
+  --page-bg:#0f172a;
+  --card-bg:#1e293b;
+  --text:#e2e8f0;
+  --muted:#a8b4c5;
+  --border:#475569;
+  --control-bg:#0f172a;
+}
+body.dark-theme .card{box-shadow:0 4px 20px #0005}
+@media(max-width:480px){
+  .top-bar{top:12px;right:12px}
+  .card{margin-top:40px;padding:22px}
+}
+</style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body>
+
+<div class="top-bar">
+<button class="theme-toggle" id="themeToggle" type="button">
+☀️ Light mode
+</button>
+</div>
+
+<main class="card">
+
+<a class="back-link" href="hosted-platform.html">← Back to Hosted Platform</a>
+
+<div class="step">PAGE 1 OF 4</div>
+<h1>Personal Details</h1>
+<p>Enter your contact information.</p>
+
+<form id="form">
+<div class="field">
+<label for="fullName">Full name</label>
+<input id="fullName" required maxlength="100">
+</div>
+
+<div class="field">
+<label for="phone">Phone number</label>
+<input id="phone" type="tel" required maxlength="30">
+</div>
+
+<div class="field">
+<label for="email">Email ID</label>
+<input id="email" type="email" required maxlength="150">
+</div>
+
+<button type="submit">Continue to Company Details →</button>
+</form>
+</main>
+
+<script>
+const KEY = "cloudwiseHostingFlow";
+const THEME_KEY = "cloudwiseTheme";
+
+const data = {...JSON.parse(sessionStorage.getItem(KEY) || "{}"), ...Object.fromEntries(new URLSearchParams(location.search))};
+
+["fullName","phone","email"].forEach(id => {
+  if (data[id]) {
+    document.getElementById(id).value = data[id];
+  }
+});
+
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+
+  data.fullName = document.getElementById("fullName").value.trim();
+  data.phone = document.getElementById("phone").value.trim();
+  data.email = document.getElementById("email").value.trim();
+
+  sessionStorage.setItem(KEY, JSON.stringify(data));
+
+  location.href = "company-hosting.html";
+});
+
+const themeToggle = document.getElementById("themeToggle");
+
+function applyTheme(isDark) {
+  document.body.classList.toggle("dark-theme", isDark);
+  themeToggle.textContent = isDark
+    ? "🌙 Dark mode"
+    : "☀️ Light mode";
+}
+
+applyTheme(localStorage.getItem(THEME_KEY) === "dark");
+
+themeToggle.addEventListener("click", () => {
+  const isDark = !document.body.classList.contains("dark-theme");
+
+  localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+  applyTheme(isDark);
+});
+</script>
+
+<script src="claro.js" defer></script>
+<script src="i18n.js"></script>
+</body>
+</html>

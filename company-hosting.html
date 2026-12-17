@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudWise AI - Company and Hosting Details</title>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="theme.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            color: #1e293b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        body.dark-theme {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .theme-toggle {
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        body.dark-theme .theme-toggle {
+            background: #1e293b;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+
+        .card {
+            background: var(--theme-card, #1e293b);
+            border: 1px solid var(--theme-border, #334155);
+            border-radius: 8px;
+            padding: 32px;
+            width: min(520px, 100%);
+            box-shadow: 0 4px 20px rgba(0,0,0,.2);
+        }
+
+        .step-indicator {
+            font-size: 11px;
+            color: #10b981;
+            font-weight: 700;
+            letter-spacing: .5px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: var(--theme-text, #e2e8f0);
+        }
+
+        .intro {
+            color: var(--theme-muted, #94a3b8);
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .hosting-field {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .hosting-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--theme-text, #e2e8f0);
+        }
+
+        .hosting-field input,
+        .hosting-field select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--theme-border, #334155);
+            border-radius: 6px;
+            background: var(--theme-card, #0f172a);
+            color: var(--theme-text, #e2e8f0);
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .total-display {
+            margin-top: 16px;
+            margin-bottom: 24px;
+            padding: 14px;
+            border-radius: 6px;
+            background: var(--theme-control, #0f172a);
+            border: 1px solid var(--theme-border, #334155);
+        }
+
+        .total-display span {
+            display: block;
+            font-size: 11px;
+            color: var(--theme-muted, #94a3b8);
+            margin-bottom: 4px;
+        }
+
+        .total-display strong {
+            font-size: 20px;
+            color: #10b981;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .back-btn {
+            padding: 12px 20px;
+            border: 1px solid var(--theme-border, #334155);
+            border-radius: 6px;
+            background: var(--theme-control, #1e293b);
+            color: var(--theme-text, #e2e8f0);
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .hosting-submit {
+            flex: 1;
+            padding: 12px;
+            border: 0;
+            border-radius: 6px;
+            background: #0d8a6a;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .hosting-submit:hover {
+            background: #10a37f;
+        }
+    </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+
+<body>
+
+    <div class="top-bar">
+        <button class="theme-toggle" type="button">☀️ Light mode</button>
+    </div>
+
+    <main class="card">
+        <span class="step-indicator">PAGE 2 OF 4</span>
+        <h1>Company and Hosting Details</h1>
+        <p class="intro">Enter your company's name and hosting requirements.</p>
+
+        <form id="companyHostingForm">
+            <div class="hosting-field">
+                <label for="companyName">Company name</label>
+                <input id="companyName" name="companyName" type="text" placeholder="e.g. Zomato" required>
+            </div>
+
+            <div class="hosting-field">
+                <label for="hostingDuration">Hosting duration</label>
+                <select id="hostingDuration" name="hostingDuration">
+                    <option value="1">1 Month</option>
+                    <option value="3">3 Months</option>
+                    <option value="6">6 Months</option>
+                    <option value="12">12 Months</option>
+                </select>
+            </div>
+
+            <div class="total-display">
+                <span>Estimated hosting total</span>
+                <strong id="estimatedTotal">₹0.00</strong>
+            </div>
+
+            <div class="form-actions">
+                <a class="back-btn" href="platform-setup.html">← Back</a>
+                <button class="hosting-submit" type="submit">Continue →</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        const flow=JSON.parse(sessionStorage.getItem('cloudwiseHostingFlow')||'{}');
+        const params = new URLSearchParams({...flow,...Object.fromEntries(new URLSearchParams(location.search))});
+        const companyNameInput = document.getElementById('companyName');
+        const hostingDurationSelect = document.getElementById('hostingDuration');
+        const estimatedTotalElement = document.getElementById('estimatedTotal');
+
+        // Retrieve monthly cost passed from the previous page, default to a standard rate if not present
+        const monthlyCost = parseFloat(params.get('monthlyCost')) || 2450; 
+
+        // Prefill company name if passed from previous selection (e.g. Zomato)
+        if (params.get('platformName')) {
+            companyNameInput.value = params.get('platformName');
+        }
+
+        function calculateTotal() {
+            const months = parseInt(hostingDurationSelect.value, 10) || 1;
+            const total = monthlyCost * months;
+            estimatedTotalElement.textContent = `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        hostingDurationSelect.addEventListener('change', calculateTotal);
+        
+        // Initial calculation on load
+        calculateTotal();
+
+        document.getElementById('companyHostingForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            params.set('companyName', companyNameInput.value);
+            params.set('hostingDurationMonths', hostingDurationSelect.value);
+            params.set('totalHostingCost', String(monthlyCost * parseInt(hostingDurationSelect.value, 10)));
+            
+            sessionStorage.setItem('cloudwiseHostingFlow',JSON.stringify({...flow,companyName:companyNameInput.value,duration:Number(hostingDurationSelect.value),monthlyPrice:monthlyCost,currency:'INR'}));
+            window.location.href = 'business-hours.html';
+        });
+
+        // Theme Toggle Support
+        const THEME_KEY = 'cloudwiseTheme';
+        const themeToggle = document.querySelector('.theme-toggle');
+
+        function applyTheme(isDark) {
+            document.body.classList.toggle('dark-theme', isDark);
+            themeToggle.textContent = isDark ? '🌙 Dark mode' : '☀️ Light mode';
+        }
+
+        applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = !document.body.classList.contains('dark-theme');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            applyTheme(isDark);
+        });
+    </script>
+<script src="claro.js" defer></script>
+<script src="i18n.js"></script>
+</body>
+</html>

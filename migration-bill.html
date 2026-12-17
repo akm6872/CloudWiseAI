@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="demo-api.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Migration Bill</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; padding: 28px 18px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .bill-card { width: min(840px, 100%); margin: 30px auto; padding: 30px; border: 1px solid var(--theme-border); border-radius: 12px; background: var(--theme-card); box-shadow: 0 12px 36px rgba(15, 23, 42, .1); }
+    .bill-tag { color: var(--theme-action-bg); font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+    h1 { margin: 8px 0; font-size: 25px; }
+    .intro, .bill-note { color: var(--theme-muted); font-size: 13px; line-height: 1.55; }
+    .bill-section { margin-top: 18px; padding: 16px; border: 1px solid var(--theme-border); border-radius: 8px; }
+    .bill-section h2 { margin: 0 0 10px; font-size: 16px; }
+    .status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .status-item { padding: 12px; border-radius: 7px; background: var(--theme-line); }
+    .status-item span { display: block; margin-bottom: 5px; color: var(--theme-muted); font-size: 11px; }
+    .status-item strong { font-size: 13px; overflow-wrap: anywhere; }
+    .bill-line { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--theme-border); font-size: 13px; }
+    .bill-line:last-child { border-bottom: 0; }
+    .bill-line span { color: var(--theme-muted); }
+    .bill-line strong { text-align: right; overflow-wrap: anywhere; }
+    .bill-total { color: var(--theme-action-bg); font-size: 16px; }
+    .bill-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .bill-button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 15px; border: 1px solid var(--theme-border); border-radius: 7px; background: var(--theme-line); color: var(--theme-text); font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .bill-button.primary { border-color: var(--theme-action-bg); background: var(--theme-action-bg); color: var(--theme-action-text); }
+    .bill-message { margin-top: 12px; color: var(--theme-muted); font-size: 13px; }
+    .history-list { display: grid; gap: 10px; padding: 0; list-style: none; }
+    .history-link { display: flex; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--theme-border); border-radius: 7px; color: var(--theme-text); text-decoration: none; }
+    .history-link:hover { background: var(--theme-line); }
+    .history-link span { color: var(--theme-muted); }
+    [hidden] { display: none !important; }
+    @media (max-width: 560px) {
+      body { padding: 18px 12px; }
+      .bill-card { margin-top: 50px; padding: 20px; }
+      .status-grid { grid-template-columns: 1fr; }
+      .bill-line { flex-direction: column; gap: 4px; }
+      .bill-line strong { text-align: left; }
+      .bill-actions { flex-direction: column; }
+    }
+    @media print {
+      body { padding: 0; background: #fff !important; color: #1e293b !important; }
+      .bill-card, .bill-section, .status-item { background: #fff !important; color: #1e293b !important; box-shadow: none; }
+      .bill-actions, .theme-toggle, .profile-menu, #invoiceHistory { display: none !important; }
+      .intro, .bill-note, .bill-line span, .status-item span { color: #64748b !important; }
+    }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body class="auth-page">
+  <details class="profile-menu" data-user-profile>
+    <summary data-profile-name>CloudWise user</summary>
+    <div class="profile-details">
+      <div class="profile-detail"><span class="profile-detail-label">Email</span><span class="profile-detail-value" data-profile-email>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Phone</span><span class="profile-detail-value" data-profile-phone>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Current country</span><span class="profile-detail-value" data-profile-country>Not provided</span></div>
+    </div>
+  </details>
+  <div class="top-bar"><button class="theme-toggle" type="button">☀️ Light mode</button></div>
+  <main class="bill-card">
+    <span class="bill-tag">CLOUDWISE AI · CLOUD MIGRATION</span>
+    <h1>Migration bill</h1>
+    <p class="intro">This record separates migration status from billing status. Amounts are estimates unless actual provider usage is connected and recorded.</p>
+    <p id="billMessage" class="bill-message" role="status" aria-live="polite">Loading migration invoice…</p>
+
+    <section id="invoiceDetail" hidden>
+      <div class="status-grid">
+        <div class="status-item"><span>Migration status</span><strong id="migrationStatus"></strong></div>
+        <div class="status-item"><span>Billing status</span><strong id="billingStatus"></strong></div>
+        <div class="status-item"><span>Payment status</span><strong id="paymentStatus"></strong></div>
+      </div>
+
+      <section class="bill-section">
+        <h2>Customer details</h2>
+        <div id="customerDetails">
+          <div class="bill-line"><span>Full Name</span><strong id="billFullName">-</strong></div>
+          <div class="bill-line"><span>Email Address</span><strong id="billEmail">-</strong></div>
+          <div class="bill-line"><span>Phone Number</span><strong id="billPhone">-</strong></div>
+          <div class="bill-line"><span>Reference ID</span><strong id="billRefId">-</strong></div>
+        </div>
+      </section>
+      <section class="bill-section">
+        <h2>Migration details</h2>
+        <div id="migrationDetails"></div>
+      </section>
+      <section class="bill-section">
+        <h2>Cost breakdown</h2>
+        <div id="costBreakdown"></div>
+        <p id="estimateNotice" class="bill-note"></p>
+      </section>
+      <section class="bill-section">
+        <h2>Dates and usage</h2>
+        <div id="usageDetails"></div>
+      </section>
+      <div class="bill-actions">
+        <a class="bill-button" href="cloud-migration.html">Back to migration</a>
+        <button class="bill-button primary" id="printBill" type="button">Print bill</button>
+      </div>
+    </section>
+
+    <section class="bill-section" id="invoiceHistory" hidden>
+      <h2>Migration invoice history</h2>
+      <ul class="history-list" id="invoiceHistoryList"></ul>
+    </section>
+  </main>
+  <script src="migration-bill.js"></script>
+  <script src="user-profile.js"></script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - User Login</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f0f4f8; color: #1e293b; display: flex; justify-content: center; align-items: center; min-height: 100vh; position: relative; }
+    
+    /* Top Bar Header Layout */
+    .top-bar { position: absolute; top: 20px; right: 20px; display: flex; align-items: center; gap: 10px; z-index: 10; }
+    .theme-toggle, .mode-toggle { 
+      background: #e2e8f0; 
+      border: 1px solid #cbd5e1; 
+      color: #0f172a; 
+      padding: 8px 14px; 
+      border-radius: 20px; 
+      font-size: 12px; 
+      font-weight: 500;
+      cursor: pointer; 
+      white-space: nowrap;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mode-toggle { 
+      background: #087f5b; 
+      color: #ffffff; 
+      border-color: #087f5b; 
+    }
+    .mode-toggle:hover { background: #066649; }
+    .theme-toggle:hover { background: #cbd5e1; }
+
+    /* Card Layout */
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 40px; width: min(460px, calc(100% - 32px)); box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .back-link { color: #087f5b; font-size: 12px; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .tag { font-size: 11px; color: #087f5b; font-weight: 700; letter-spacing: .5px; }
+    
+    h2 { font-size: 24px; margin-bottom: 8px; } 
+    p { color: #64748b; font-size: 13px; line-height: 1.4; margin-bottom: 24px; }
+    label { display: block; color: #64748b; font-size: 12px; margin-bottom: 8px; }
+    
+    /* Form Inputs */
+    input, select { width: 100%; padding: 12px; margin-bottom: 18px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1e293b; font-size: 14px; height: 44px; }
+    input:focus, select:focus { outline: 2px solid #20c997; outline-offset: 1px; }
+    
+    /* Phone Row & Country Selector Alignment */
+    .phone-row { display: grid; grid-template-columns: minmax(140px, 0.9fr) 1.1fr; gap: 8px; margin-bottom: 18px; }
+    .phone-row input, .phone-row select { width: 100%; margin-bottom: 0; }
+    .country-select-wrap { position: relative; display: flex; align-items: center; }
+    .country-flag { position: absolute; left: 12px; z-index: 2; font-size: 16px; pointer-events: none; line-height: 1; }
+    .country-select { 
+      padding-left: 38px; 
+      appearance: none; 
+      -webkit-appearance: none; 
+      -moz-appearance: none; 
+      cursor: pointer; 
+    }
+    
+    @media (max-width: 460px) { .phone-row { grid-template-columns: 1fr; } }
+    
+    /* Password & Checkbox Controls */
+    .remember-row { display: flex; align-items: center; gap: 8px; margin: -4px 0 18px; color: #64748b; font-size: 12px; }
+    .remember-row input { width: auto; height: auto; margin: 0; }
+    .password-strength { min-height: 18px; margin: -10px 0 16px; font-size: 12px; font-weight: 600; }
+    .password-strength.weak { color: #c0392b; }
+    .password-strength.medium { color: #b7791f; }
+    .password-strength.strong { color: #087f5b; }
+    .password-options { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -8px 0 16px; }
+    .password-option { display: flex; align-items: center; gap: 7px; color: #64748b; font-size: 12px; }
+    .password-option input { width: auto; height: auto; margin: 0; }
+    .forgot-link { color: #087f5b; font-size: 12px; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+    .forgot-link:hover { text-decoration: underline; }
+    
+    /* Action Buttons */
+    button[type="submit"] { width: 100%; padding: 12px; border: 0; border-radius: 6px; background: #0d8a6a; color: #fff; font-weight: 600; cursor: pointer; height: 44px; }
+    button[type="submit"]:hover { background: #10a37f; }
+    .message { min-height: 18px; margin: 14px 0 0; color: #c0392b; }
+    [hidden] { display: none !important; }
+  </style>
+<link rel="stylesheet" href="languages.css">
+</head>
+<body data-role="user">
+  <div class="top-bar">
+    <button id="toggleAuthMode" class="mode-toggle" type="button">New to CloudWise? Create an account</button>
+    <button class="theme-toggle" type="button">☀️ Light mode</button>
+  </div>
+  
+  <main class="card">
+    <div class="card-header">
+      <a class="back-link" href="login.html">&lt; Choose account type</a>
+      <span class="tag">CLOUDWISE AI • USER</span>
+    </div>
+    
+    <h2 id="formHeading">User login</h2>
+    <p id="formSubheading">Sign in to view your cloud workspace and cost insights.</p>
+    
+    <!-- LOGIN & NEW ACCOUNT FORM -->
+    <form id="roleLoginForm">
+      <label for="roleName">Your name</label>
+      <input id="roleName" type="text" placeholder="Enter your name" autocomplete="name" required>
+      
+      <label for="roleEmail">Email address</label>
+      <input id="roleEmail" type="email" placeholder="Enter your email" autocomplete="email" required>
+      
+      <label for="countryCode">Current location and phone number</label>
+      <div class="phone-row">
+        <div class="country-select-wrap">
+          <span id="countryFlag" class="country-flag" aria-hidden="true">🇮🇳</span>
+          <select id="countryCode" class="country-select" aria-label="Current country and phone code" required>
+            <option value="+91" data-country="India" data-flag="🇮🇳">India (+91)</option>
+            <option value="+1" data-country="United States" data-flag="🇺🇸">United States (+1)</option>
+            <option value="+44" data-country="United Kingdom" data-flag="🇬🇧">United Kingdom (+44)</option>
+            <option value="+61" data-country="Australia" data-flag="🇦🇺">Australia (+61)</option>
+            <option value="+971" data-country="United Arab Emirates" data-flag="🇦🇪">United Arab Emirates (+971)</option>
+            <option value="+65" data-country="Singapore" data-flag="🇸🇬">Singapore (+65)</option>
+            <option value="+81" data-country="Japan" data-flag="🇯🇵">Japan (+81)</option>
+            <option value="+49" data-country="Germany" data-flag="🇩🇪">Germany (+49)</option>
+            <option value="+33" data-country="France" data-flag="🇫🇷">France (+33)</option>
+            <option value="+1" data-country="Canada" data-flag="🇨🇦">Canada (+1)</option>
+          </select>
+        </div>
+        <input id="phoneNumber" type="tel" placeholder="Phone number" autocomplete="tel-national" inputmode="tel" pattern="[0-9 ()-]{7,}" required>
+      </div>
+      
+      <label for="rolePassword">Password</label>
+      <input id="rolePassword" type="password" minlength="8" placeholder="Enter your password" autocomplete="current-password" required>
+      
+      <div id="confirmPasswordGroup" hidden>
+        <label for="confirmRolePassword">Re-enter password</label>
+        <input id="confirmRolePassword" type="password" minlength="8" placeholder="Re-enter your password" autocomplete="new-password">
+      </div>
+      
+      <div class="password-options">
+        <label class="password-option" for="showPassword"><input id="showPassword" type="checkbox"> Show password</label>
+        <button id="openForgotPassword" class="forgot-link" type="button">Forgot password?</button>
+      </div>
+      <p id="passwordStrength" class="password-strength" aria-live="polite"></p>
+      
+      <label id="rememberRow" class="remember-row" for="rememberMe"><input id="rememberMe" type="checkbox"> Remember me</label>
+      
+      <button id="authSubmitBtn" type="submit">Continue as User</button>
+    </form>
+
+    <!-- FORGOT PASSWORD FORM (HIDDEN UNTIL CLICKED) -->
+    <form id="forgotPasswordForm" hidden>
+      <label for="forgotEmail">Email address</label>
+      <input id="forgotEmail" type="email" placeholder="Enter your registered email" autocomplete="email" required>
+      
+      <label for="oldPassword">Old password or reset code</label>
+      <input id="oldPassword" type="password" minlength="8" placeholder="Old password or emailed code" autocomplete="current-password" required>
+      
+      <label for="newPassword">New password</label>
+      <input id="newPassword" type="password" minlength="8" placeholder="Enter your new password" autocomplete="new-password" required>
+
+      <div class="password-options">
+        <label class="password-option" for="showForgotPassword"><input id="showForgotPassword" type="checkbox"> Show password</label>
+        <button id="backToLoginBtn" class="forgot-link" type="button">Back to login</button>
+      </div>
+      
+      <button type="submit">Reset Password</button>
+    </form>
+
+    <p id="roleMessage" class="message" role="alert" aria-live="polite"></p>
+  </main>
+
+  <script src="user-profile.js"></script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

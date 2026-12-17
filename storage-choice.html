@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Storage choice</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f0f4f8; color: #1e293b; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 24px; }
+    .top-bar { position: absolute; top: 20px; right: 20px; }
+    .theme-toggle { background: #e2e8f0; border: 1px solid #cbd5e1; color: #0f172a; padding: 8px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 40px; width: min(620px, 100%); box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+    .tag { font-size: 11px; color: #087f5b; font-weight: 700; letter-spacing: .5px; display: inline-block; margin-bottom: 14px; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    .intro { color: #64748b; font-size: 13px; line-height: 1.5; margin-bottom: 24px; }
+    .choices { display: grid; gap: 12px; }
+    .choice { display: block; width: 100%; padding: 16px; border: 1px solid var(--theme-border); border-radius: 6px; background: var(--theme-card); color: var(--theme-text); text-align: left; cursor: pointer; }
+    .choice:hover, .choice:focus-visible { border-color: #20c997; background: var(--theme-line); color: var(--theme-text); outline: none; }
+    .choice strong { display: block; font-size: 14px; margin-bottom: 5px; }
+    .choice span { color: #64748b; font-size: 12px; line-height: 1.4; }
+    .choice.primary { background: var(--theme-card); border-color: var(--theme-border); color: var(--theme-text); text-decoration: none; }
+    .choice.primary:hover, .choice.primary:focus-visible { background: var(--theme-line); border-color: #20c997; }
+    .choice.primary span { color: var(--theme-muted); }
+    .message { min-height: 18px; margin-top: 16px; color: #64748b; font-size: 12px; }
+    a.choice { text-decoration: none; }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body class="auth-page">
+  <details class="profile-menu" data-user-profile>
+    <summary data-profile-name>CloudWise user</summary>
+    <div class="profile-details">
+      <div class="profile-detail"><span class="profile-detail-label">Email</span><span class="profile-detail-value" data-profile-email>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Phone</span><span class="profile-detail-value" data-profile-phone>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Current country</span><span class="profile-detail-value" data-profile-country>Not provided</span></div>
+    </div>
+  </details>
+  <div class="top-bar"><button class="theme-toggle" type="button">☀️ Light mode</button></div>
+  <main class="card">
+    <span class="tag">CLOUDWISE AI</span>
+    <h1>What would you like to do?</h1>
+    <p class="intro">Choose how you want to manage your platform and cloud storage.</p>
+    <div class="choices">
+      <a class="choice" id="hostingChoice" href="hosted-platform.html">
+        <strong>I'm hosting a platform</strong>
+        <span>Continue without creating a new storage plan.</span>
+      </a>
+      <a class="choice" id="cancelChoice" href="cancel-plan.html">
+        <strong>I'm cancelling my storage plan</strong>
+        <span>Provide the required account details to submit a cancellation request.</span>
+      </a>
+      <a class="choice primary" id="uploadChoice" href="setup.html?action=upload">
+        <strong>Upload to cloud storage</strong>
+        <span>Choose your cloud provider and configure storage requirements.</span>
+      </a>
+      <a class="choice" id="migrationChoice" href="cloud-migration.html">
+        <strong>Cloud migration</strong>
+        <span>Move your existing workloads and data to the cloud.</span>
+      </a>
+    </div>
+    <p id="choiceMessage" class="message" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const context = ['name', 'email', 'role', 'countryCode', 'country', 'phone'].reduce((query, key) => {
+      const value = params.get(key);
+      if (value) query.set(key, value);
+      return query;
+    }, new URLSearchParams());
+    const hostingChoice = document.getElementById('hostingChoice');
+    hostingChoice.href = `hosted-platform.html?${context.toString()}`;
+    const uploadChoice = document.getElementById('uploadChoice');
+    uploadChoice.href = `setup.html?action=upload&${context.toString()}`;
+    document.getElementById('migrationChoice').href = `cloud-migration.html?${context.toString()}`;
+    document.getElementById('cancelChoice').href = 'cancel-plan.html';
+  </script>
+  <script src="user-profile.js"></script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

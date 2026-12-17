@@ -1,0 +1,50 @@
+{
+  "standard": [
+    { "provider": "AWS", "rate": 0.023, "note": "S3 Standard" },
+    { "provider": "Azure", "rate": 0.018, "note": "Hot Blob Storage" },
+    { "provider": "GCP", "rate": 0.020, "note": "Standard Storage" },
+    { "provider": "Oracle", "rate": 0.0255, "note": "Object Storage Standard" },
+    { "provider": "IBM", "rate": 0.025, "note": "Standard Object Storage" },
+    { "provider": "Alibaba", "rate": 0.024, "note": "Standard OSS" },
+    { "provider": "DigitalOcean", "rate": 0.020, "note": "Spaces Storage" },
+    { "provider": "Linode", "rate": 0.020, "note": "Object Storage" },
+    { "provider": "Vultr", "rate": 0.020, "note": "Object Storage" },
+    { "provider": "Scaleway", "rate": 0.010, "note": "Object Storage Standard" }
+  ],
+  "infrequent": [
+    { "provider": "AWS", "rate": 0.0125, "note": "S3 Infrequent Access" },
+    { "provider": "Azure", "rate": 0.010, "note": "Cool Tier Blob" },
+    { "provider": "GCP", "rate": 0.010, "note": "Nearline Storage" },
+    { "provider": "Oracle", "rate": 0.010, "note": "Infrequent Access" },
+    { "provider": "IBM", "rate": 0.015, "note": "Vault Tier" },
+    { "provider": "Alibaba", "rate": 0.014, "note": "IA OSS" },
+    { "provider": "DigitalOcean", "rate": 0.020, "note": "Uniform Tier" },
+    { "provider": "Linode", "rate": 0.020, "note": "Uniform Tier" },
+    { "provider": "Vultr", "rate": 0.020, "note": "Uniform Tier" },
+    { "provider": "Scaleway", "rate": 0.006, "note": "Infrequent Access" }
+  ],
+  "archive": [
+    { "provider": "AWS", "rate": 0.00099, "note": "Glacier Deep Archive" },
+    { "provider": "Azure", "rate": 0.00099, "note": "Archive Tier" },
+    { "provider": "GCP", "rate": 0.0012, "note": "Archive Storage" },
+    { "provider": "Oracle", "rate": 0.0020, "note": "Archive Storage" },
+    { "provider": "IBM", "rate": 0.0020, "note": "Cold Vault" },
+    { "provider": "Alibaba", "rate": 0.0025, "note": "Archive OSS" },
+    { "provider": "DigitalOcean", "rate": null, "note": "Not Offered" },
+    { "provider": "Linode", "rate": null, "note": "Not Offered" },
+    { "provider": "Vultr", "rate": null, "note": "Not Offered" },
+    { "provider": "Scaleway", "rate": 0.0010, "note": "Glacier Storage" }
+  ],
+  "premium": [
+    { "provider": "AWS", "rate": 0.110, "note": "S3 Express One Zone" },
+    { "provider": "Azure", "rate": 0.180, "note": "Premium Block Blob" },
+    { "provider": "GCP", "rate": 0.170, "note": "SSD High Performance" },
+    { "provider": "Oracle", "rate": 0.042, "note": "High Performance Block" },
+    { "provider": "IBM", "rate": 0.140, "note": "High IOPS Block Storage" },
+    { "provider": "Alibaba", "rate": 0.150, "note": "ESSD AutoPL Storage" },
+    { "provider": "DigitalOcean", "rate": 0.100, "note": "High Speed NVMe Volume" },
+    { "provider": "Linode", "rate": 0.100, "note": "NVMe Block Storage" },
+    { "provider": "Vultr", "rate": 0.100, "note": "NVMe Block Storage" },
+    { "provider": "Scaleway", "rate": 0.080, "note": "SBS High Performance" }
+  ]
+}

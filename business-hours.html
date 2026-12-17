@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudWise AI - Business Details</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --page-bg:#f0f4f8;
+  --card-bg:#ffffff;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#cbd5e1;
+  --control-bg:#ffffff;
+  --back-bg:#e2e8f0;
+  --back-text:#1e293b;
+  --day-bg:#ffffff;
+}
+body{margin:0;padding:24px;background:var(--page-bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center}
+.card{width:min(650px,100%);background:var(--card-bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:30px;box-shadow:0 4px 20px #0001}
+.step{color:#0d8a6a;font-size:12px;font-weight:bold}
+.field{display:grid;gap:7px;margin:15px 0}
+label{font-size:13px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--control-bg);color:var(--text);font-size:14px}
+p{color:var(--muted);font-size:14px;line-height:1.5}
+.days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.day{display:flex;align-items:center;gap:8px;border:1px solid var(--border);padding:10px;border-radius:6px;background:var(--day-bg)}
+.day input{width:auto;accent-color:#0d8a6a}
+.actions{display:flex;gap:10px;margin-top:20px}
+button,.back{padding:12px 16px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;text-decoration:none;text-align:center}
+button{background:#0d8a6a;color:white;flex:1}
+.back{background:var(--back-bg);color:var(--back-text)}
+.theme-bar{display:flex;justify-content:flex-end;margin-bottom:18px}
+.theme-toggle{flex:none;background:var(--card-bg);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:20px;font-size:12px;cursor:pointer}
+body.dark-theme{
+  --page-bg:#0f172a;
+  --card-bg:#1e293b;
+  --text:#e2e8f0;
+  --muted:#a8b4c5;
+  --border:#475569;
+  --control-bg:#0f172a;
+  --back-bg:#334155;
+  --back-text:#e2e8f0;
+  --day-bg:#1e293b;
+}
+body.dark-theme .card{box-shadow:0 4px 20px #0005}
+body.dark-theme input,
+body.dark-theme select,
+body.dark-theme textarea{color-scheme:dark}
+[hidden]{display:none!important}
+@media(max-width:480px){.card{padding:20px}.days{grid-template-columns:1fr}.actions{flex-direction:column}}
+</style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body>
+<main class="card">
+
+<div class="theme-bar">
+<button class="theme-toggle" id="themeToggle" type="button">☀️ Light mode</button>
+</div>
+
+<div class="step">PAGE 3 OF 4</div>
+<h1>Address and Business Hours</h1>
+<p>Enter your business address and operating schedule.</p>
+
+<form id="form">
+<div class="field">
+<label for="address">Street address</label>
+<input id="address" required maxlength="180">
+</div>
+
+<div class="field">
+<label for="address2">Apartment, suite or unit (optional)</label>
+<input id="address2" maxlength="120">
+</div>
+
+<div class="field">
+<label for="city">City</label>
+<input id="city" required>
+</div>
+
+<div class="field">
+<label for="stateRegion">State / Province</label>
+<input id="stateRegion" required>
+</div>
+
+<div class="field">
+<label for="postalCode">Postal / ZIP code</label>
+<input id="postalCode" required>
+</div>
+
+<div class="field">
+<label for="country">Country</label>
+<input id="country" required>
+</div>
+
+<div class="field">
+<label for="dayPreset">Open days</label>
+<select id="dayPreset">
+<option value="weekdays">5 days — Monday to Friday</option>
+<option value="mon-sat">6 days — Monday to Saturday</option>
+<option value="everyday">7 days — Monday to Sunday</option>
+<option value="custom">Custom — choose days</option>
+</select>
+</div>
+
+<div class="field" id="customDaysWrap" hidden>
+<label>Select operating days</label>
+<div class="days">
+<label class="day"><input type="checkbox" name="day" value="Monday"> Monday</label>
+<label class="day"><input type="checkbox" name="day" value="Tuesday"> Tuesday</label>
+<label class="day"><input type="checkbox" name="day" value="Wednesday"> Wednesday</label>
+<label class="day"><input type="checkbox" name="day" value="Thursday"> Thursday</label>
+<label class="day"><input type="checkbox" name="day" value="Friday"> Friday</label>
+<label class="day"><input type="checkbox" name="day" value="Saturday"> Saturday</label>
+<label class="day"><input type="checkbox" name="day" value="Sunday"> Sunday</label>
+</div>
+</div>
+
+<div class="field">
+<label for="openingTime">Opening time (24-hour clock)</label>
+<input id="openingTime" type="time" value="09:00" required>
+</div>
+
+<div class="field">
+<label for="closingTime">Closing time (24-hour clock)</label>
+<input id="closingTime" type="time" value="17:00" required>
+</div>
+
+<label class="day">
+<input type="checkbox" id="open24">
+Open 24 hours on selected days
+</label>
+
+<div class="actions">
+<a class="back" href="company-hosting.html">← Back</a>
+<button type="submit">Review Details and Bill →</button>
+</div>
+</form>
+</main>
+
+<script>
+const KEY = "cloudwiseHostingFlow";
+const THEME_KEY = "cloudwiseTheme";
+const data = JSON.parse(sessionStorage.getItem(KEY) || "{}");
+
+const themeToggle = document.getElementById("themeToggle");
+
+function applyTheme(isDark) {
+  document.body.classList.toggle("dark-theme", isDark);
+  themeToggle.textContent = isDark
+    ? "☀️ Light mode"
+    : "🌙 Dark mode";
+}
+
+applyTheme(localStorage.getItem(THEME_KEY) === "dark");
+
+themeToggle.addEventListener("click", () => {
+  const isDark = !document.body.classList.contains("dark-theme");
+  localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+  applyTheme(isDark);
+});
+
+const fields = [
+  "address","address2","city","stateRegion","postalCode","country",
+  "openingTime","closingTime"
+];
+
+fields.forEach(id => {
+  if (data[id] !== undefined) {
+    document.getElementById(id).value = data[id];
+  }
+});
+
+const preset = document.getElementById("dayPreset");
+const customWrap = document.getElementById("customDaysWrap");
+const open24 = document.getElementById("open24");
+const opening = document.getElementById("openingTime");
+const closing = document.getElementById("closingTime");
+
+preset.value = data.dayPreset || "weekdays";
+open24.checked = Boolean(data.open24);
+
+if (data.customDays) {
+  document.querySelectorAll('input[name="day"]').forEach(box => {
+    box.checked = data.customDays.includes(box.value);
+  });
+}
+
+function updateDays() {
+  customWrap.hidden = preset.value !== "custom";
+}
+preset.addEventListener("change", updateDays);
+updateDays();
+
+function getSelectedDays() {
+  if (preset.value === "weekdays") {
+    return ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+  }
+  if (preset.value === "mon-sat") {
+    return ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  }
+  if (preset.value === "everyday") {
+    return ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  }
+  return [...document.querySelectorAll('input[name="day"]:checked')]
+    .map(box => box.value);
+}
+
+function update24Hours() {
+  opening.disabled = open24.checked;
+  closing.disabled = open24.checked;
+}
+open24.addEventListener("change", update24Hours);
+update24Hours();
+
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const days = getSelectedDays();
+
+  if (days.length === 0) {
+    alert("Please select at least one operating day.");
+    return;
+  }
+
+  fields.forEach(id => {
+    data[id] = document.getElementById(id).value;
+  });
+
+  data.dayPreset = preset.value;
+  data.days = days;
+  data.customDays = days;
+  data.open24 = open24.checked;
+
+  if (open24.checked) {
+    data.openingTime = "00:00";
+    data.closingTime = "24:00";
+  }
+
+  sessionStorage.setItem(KEY, JSON.stringify(data));
+  location.href = "review-bill.html";
+});
+</script>
+<script src="claro.js" defer></script>
+<script src="i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Workspace Setup</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #f0f4f8; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .top-bar { position: absolute; top: 20px; right: 20px; }
+    .theme-toggle { background: #e2e8f0; border: 1px solid #cbd5e1; color: #0f172a; padding: 8px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; }
+    .card { background: #ffffff; border-radius: 8px; padding: 40px; width: 440px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .tag { font-size: 11px; color: #0d8a6a; font-weight: 700; display: inline-block; margin-bottom: 10px; letter-spacing: 0.5px; }
+    h2 { font-size: 22px; margin-bottom: 8px; font-weight: 600; color: #1e293b; }
+    p { color: #64748b; font-size: 13px; margin-bottom: 20px; line-height: 1.4; }
+    label { font-size: 12px; color: #64748b; display: block; margin-top: 15px; margin-bottom: 6px; }
+    select, input[type="text"], input[type="number"] { width: 100%; min-height: 38px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1e293b; font-size: 14px; }
+    .field-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+    .field-row .unit { color: #64748b; font-size: 13px; }
+    .duration-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .duration-equivalent { min-height: 17px; margin-top: 6px; color: #64748b; font-size: 11px; }
+    .storage-tier-description { min-height: 48px; margin: 8px 0 18px; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; color: #475569; font-size: 12px; font-weight: 700; line-height: 1.5; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+    html[data-theme] body.auth-page > .card .storage-tier-description { border-color: rgba(184, 232, 220, .2); background: rgba(3, 16, 28, .52); color: #c2d0d2 !important; }
+    html[data-theme='light'] body.auth-page > .card .storage-tier-description { border-color: rgba(24, 70, 73, .18); background: rgba(255, 255, 255, .72); color: #475569 !important; }
+    .btn { display: block; width: 100%; padding: 12px; background: #0d8a6a; border: none; color: #fff; border-radius: 6px; font-size: 14px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+    .btn:hover { background: #10a37f; }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body class="auth-page">
+  <details class="profile-menu" data-user-profile>
+    <summary data-profile-name>CloudWise user</summary>
+    <div class="profile-details">
+      <div class="profile-detail"><span class="profile-detail-label">Email</span><span class="profile-detail-value" data-profile-email>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Phone</span><span class="profile-detail-value" data-profile-phone>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Current country</span><span class="profile-detail-value" data-profile-country>Not provided</span></div>
+    </div>
+  </details>
+
+  <div class="top-bar">
+    <button class="theme-toggle" type="button">🌙 Dark mode</button>
+  </div>
+
+  <div class="card">
+    <span class="tag">CLOUDWISE AI</span>
+    <h2>Set up your workspace</h2>
+    <p>Welcome, <span id="userNameDisplay">Abhijeet Shinde</span>. Tell us about your storage plan.</p>
+    
+    <form id="setupForm" action="dashboard.html">
+      <label for="companyName">Company name</label>
+      <input type="text" id="companyName" name="companyName" placeholder="Enter your company name" required />
+      
+      <label for="storageAmount">Storage required</label>
+      <div class="field-row">
+        <input type="number" id="storageAmount" name="storageAmount" min="1" step="1" value="1" required />
+        <span class="unit">GB</span>
+      </div>
+
+      <label for="storagePeriod">Storage time period</label>
+      <div class="duration-row">
+        <input type="number" id="storagePeriod" name="storagePeriod" min="1" step="any" placeholder="Enter duration" required />
+        <select id="storagePeriodUnit" name="storagePeriodUnit" aria-label="Storage time period unit" required>
+          <option value="months">Months</option>
+          <option value="years">Years</option>
+        </select>
+      </div>
+      <p id="durationEquivalent" class="duration-equivalent" aria-live="polite"></p>
+      
+      <label for="storageTier">Storage type</label>
+      <select id="storageTier" name="storageTier" required>
+        <option value="premium">Premium storage</option>
+        <option value="standard" selected>Standard storage</option>
+        <option value="infrequent">Infrequent access</option>
+        <option value="archive">Archive storage</option>
+      </select>
+      <p id="storageTierDescription" class="storage-tier-description" aria-live="polite"></p>
+
+      <button type="submit" class="btn">Continue to dashboard</button>
+    </form>
+  </div>
+
+  <script src="setup.js"></script>
+  <script src="user-profile.js"></script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+
+<script src="claro.js" defer></script>
+</body>
+</html>

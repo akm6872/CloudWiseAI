@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudWise AI - Hosted Platform & Company Setup & Bill</title>
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="theme.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            color: #1e293b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        body.dark-theme {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .theme-toggle {
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        body.dark-theme .theme-toggle {
+            background: #1e293b;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+
+        .card {
+            background: var(--theme-card, #ffffff);
+            border: 1px solid var(--theme-border, #cbd5e1);
+            border-radius: 12px;
+            padding: 32px;
+            width: min(680px, 100%);
+            box-shadow: 0 10px 25px rgba(0,0,0,.08);
+            margin-bottom: 24px;
+        }
+
+        body.dark-theme .card {
+            background: var(--theme-card, #1e293b);
+            border-color: var(--theme-border, #334155);
+            box-shadow: 0 10px 25px rgba(0,0,0,.3);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 8px 12px;
+            border: 1px solid var(--theme-border);
+            border-radius: 6px;
+            background: var(--theme-control);
+            color: var(--theme-text);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            border-color: #0d8a6a;
+            color: #0d8a6a;
+        }
+
+        .tag {
+            font-size: 11px;
+            color: #087f5b;
+            font-weight: 700;
+            letter-spacing: .5px;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        .tag i {
+            margin-right: 6px;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle, .intro {
+            color: var(--theme-muted);
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .status-box {
+            background: var(--theme-control);
+            border: 1px solid var(--theme-border);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .status-box span {
+            display: block;
+            font-size: 10px;
+            color: var(--theme-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-box strong {
+            font-size: 13px;
+            color: var(--theme-text);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--theme-text);
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--theme-border);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .detail-item span {
+            display: block;
+            font-size: 11px;
+            color: var(--theme-muted);
+        }
+
+        .detail-item strong {
+            font-size: 13px;
+            color: var(--theme-text);
+        }
+
+        .cost-table {
+            background: var(--theme-control);
+            border: 1px solid var(--theme-border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .cost-row:last-child {
+            margin-bottom: 0;
+            padding-top: 10px;
+            border-top: 1px solid var(--theme-border);
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .cost-row span:first-child {
+            color: var(--theme-muted);
+        }
+
+        .cost-row:last-child span:first-child {
+            color: var(--theme-text);
+        }
+
+        .cost-row span:last-child {
+            color: #10b981;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: 0;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #0d8a6a;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #10a37f;
+        }
+
+        .btn-secondary {
+            background: var(--theme-control);
+            border: 1px solid var(--theme-border);
+            color: var(--theme-text);
+        }
+
+        .btn-secondary:hover {
+            border-color: #0d8a6a;
+            color: #0d8a6a;
+        }
+
+        .notification-msg {
+            margin-top: 12px;
+            font-size: 12px;
+            text-align: center;
+            min-height: 18px;
+            color: #0d8a6a;
+        }
+
+        .hosting-categories {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .hosting-category {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 10px;
+            border: 1px solid var(--theme-border);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .hosting-category:has(input:checked) {
+            border-color: #0d8a6a;
+            background: var(--theme-line, rgba(13, 138, 106, 0.05));
+        }
+
+        .hosting-category input {
+            margin-top: 2px;
+            accent-color: #0d8a6a;
+        }
+
+        .hosting-category strong,
+        .hosting-category span {
+            display: block;
+        }
+
+        .hosting-category strong {
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+
+        .hosting-category span {
+            color: var(--theme-muted);
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .hosting-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 16px;
+        }
+
+        .hosting-summary-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border: 1px solid var(--theme-border);
+            border-radius: 999px;
+            background: var(--theme-control);
+            color: var(--theme-text);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .hosting-summary-pill::before {
+            content: "✓";
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #0d8a6a;
+            color: white;
+            font-size: 9px;
+        }
+
+        .hosting-examples {
+            margin: -4px 0 16px;
+            padding: 12px;
+            border: 1px solid var(--theme-border);
+            border-radius: 6px;
+            background: var(--theme-control);
+        }
+
+        .hosting-examples[hidden] {
+            display: none;
+        }
+
+        .hosting-examples-intro {
+            color: var(--theme-muted);
+            font-size: 11px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .hosting-example-group + .hosting-example-group {
+            margin-top: 12px;
+        }
+
+        .hosting-example-group h2 {
+            color: var(--theme-text);
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .hosting-example-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .hosting-example-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 10px;
+            border: 1px solid var(--theme-border);
+            border-radius: 999px;
+            background: var(--theme-card);
+            color: var(--theme-text);
+            font: inherit;
+            font-size: 11px;
+            cursor: pointer;
+            max-width: 100%;
+        }
+
+        .hosting-example-option:hover,
+        .hosting-example-option[aria-pressed="true"] {
+            border-color: #0d8a6a;
+            background: #0d8a6a;
+            color: #fff;
+        }
+
+        .hosting-example-option:focus-visible {
+            outline: 2px solid #20c997;
+            outline-offset: 2px;
+        }
+
+        .hosting-example-main {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .hosting-example-name {
+            overflow-wrap: anywhere;
+        }
+
+        .hosting-example-region {
+            font-size: 9px;
+            opacity: .75;
+            white-space: nowrap;
+        }
+
+        .company-logo {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+            flex-shrink: 0;
+            background: #fff;
+            border-radius: 3px;
+        }
+
+        .brand-mark {
+            width: 18px;
+            height: 18px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            color: #fff;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #0d8a6a, #10b981);
+        }
+
+        .hosting-example-cost {
+            color: #0d8a6a;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .hosting-example-option:hover .hosting-example-cost,
+        .hosting-example-option[aria-pressed="true"] .hosting-example-cost {
+            color: #fff;
+        }
+
+        .hosting-field {
+            display: grid;
+            gap: 6px;
+            margin-top: 14px;
+        }
+
+        .hosting-field label {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .hosting-field input,
+        .hosting-field textarea,
+        .hosting-field select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--theme-border);
+            border-radius: 6px;
+            background: var(--theme-card);
+            color: var(--theme-text);
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .hosting-field textarea {
+            min-height: 76px;
+            resize: vertical;
+        }
+
+        .total-display {
+            margin-top: 16px;
+            margin-bottom: 4px;
+            padding: 14px;
+            border-radius: 6px;
+            background: var(--theme-control);
+            border: 1px solid var(--theme-border);
+        }
+
+        .total-display span {
+            display: block;
+            font-size: 11px;
+            color: var(--theme-muted);
+            margin-bottom: 4px;
+        }
+
+        .total-display strong {
+            font-size: 20px;
+            color: #10b981;
+        }
+
+        .hosting-submit {
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px;
+            border: 0;
+            border-radius: 6px;
+            background: #0d8a6a;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .hosting-submit:hover {
+            background: #10a37f;
+        }
+
+        .hosting-message {
+            min-height: 18px;
+            margin-top: 10px;
+            color: #c0392b;
+            font-size: 12px;
+        }
+
+        .selected-company-banner {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0d8a6a;
+            margin-bottom: 12px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .currency-converter-card {
+            margin-top: 20px;
+            background: var(--theme-control);
+            border: 1px solid var(--theme-border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .currency-converter-card h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--theme-text);
+            text-align: center;
+        }
+
+        .currency-converter-card .field {
+            margin-bottom: 10px;
+        }
+
+        .currency-converter-card label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: var(--theme-muted);
+            font-size: 11px;
+        }
+
+        .currency-converter-card input,
+        .currency-converter-card select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--theme-border);
+            border-radius: 4px;
+            background: var(--theme-card);
+            color: var(--theme-text);
+            box-sizing: border-box;
+            font-size: 13px;
+        }
+
+        .currency-converter-card .result {
+            margin-top: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            color: #0d8a6a;
+            min-height: 20px;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                color: #000;
+                padding: 0;
+            }
+            .top-bar, .back-link, .action-buttons, .notification-msg {
+                display: none !important;
+            }
+            .card {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .hosting-categories {
+                grid-template-columns: 1fr;
+            }
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+
+<body class="auth-page">
+
+    <details class="profile-menu" data-user-profile style="display:none;">
+        <summary data-profile-name>CloudWise user</summary>
+        <div class="profile-details">
+            <div class="profile-detail">
+                <span class="profile-detail-label">Email</span>
+                <span class="profile-detail-value" data-profile-email>Not provided</span>
+            </div>
+            <div class="profile-detail">
+                <span class="profile-detail-label">Phone</span>
+                <span class="profile-detail-value" data-profile-phone>Not provided</span>
+            </div>
+            <div class="profile-detail">
+                <span class="profile-detail-label">Current country</span>
+                <span class="profile-detail-value" data-profile-country>Not provided</span>
+            </div>
+        </div>
+    </details>
+
+    <div class="top-bar">
+        <span id="userNameDisplay" style="font-size: 13px; font-weight: 600;"></span>
+        <button class="theme-toggle" type="button">☀️ Light mode</button>
+    </div>
+
+    <div style="width: min(680px, 100%);">
+        <main class="card">
+            <div id="selectedCompanyBanner" class="selected-company-banner"></div>
+
+            <a class="back-link" href="user-login.html">← Back to Login</a>
+
+            <span class="tag">
+                <i class="fa-solid fa-cloud"></i>CLOUDWISE AI
+            </span>
+
+            <h1>Set up your hosted platform</h1>
+
+            <p class="intro">
+                <i class="fa-solid fa-circle-info" style="margin-right:6px;color:#0d8a6a;"></i>
+                Select all the areas your platform supports, then configure your company and hosting requirements.
+            </p>
+
+            <form id="hostingForm">
+
+                <div class="hosting-categories" aria-label="Platform categories">
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Food & beverage">
+                        <span>
+                            <strong>Food & beverage</strong>
+                            <span>Restaurants, grocery, recipes, and food delivery</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Clothing & fashion">
+                        <span>
+                            <strong>Clothing & fashion</strong>
+                            <span>Apparel, accessories, tailoring, and fashion retail</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Teaching & education">
+                        <span>
+                            <strong>Teaching & education</strong>
+                            <span>Courses, tutoring, schools, and learning resources</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Health & wellness">
+                        <span>
+                            <strong>Health & wellness</strong>
+                            <span>Clinics, fitness, wellness, and care services</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Retail & e-commerce">
+                        <span>
+                            <strong>Retail & e-commerce</strong>
+                            <span>Online shops, product catalogs, and marketplaces</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Travel & hospitality">
+                        <span>
+                            <strong>Travel & hospitality</strong>
+                            <span>Bookings, lodging, tours, and local experiences</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Professional services" checked>
+                        <span>
+                            <strong>Professional services</strong>
+                            <span>Consulting, finance, legal, and business services</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Home & local services">
+                        <span>
+                            <strong>Home & local services</strong>
+                            <span>Repairs, cleaning, transport, and neighborhood services</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Arts & media">
+                        <span>
+                            <strong>Arts & media</strong>
+                            <span>Creative portfolios, publishing, music, and events</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Community & nonprofit">
+                        <span>
+                            <strong>Community & nonprofit</strong>
+                            <span>Memberships, causes, volunteering, and community groups</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Technology">
+                        <span>
+                            <strong>Technology</strong>
+                            <span>Software, apps, digital products, and IT services</span>
+                        </span>
+                    </label>
+
+                    <label class="hosting-category">
+                        <input type="checkbox" name="category" value="Other">
+                        <span>
+                            <strong>Other</strong>
+                            <span>A different type of platform or organization</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="hosting-summary" id="hostingSummary" aria-live="polite">
+                    <span class="hosting-summary-pill">Professional services</span>
+                </div>
+
+                <section id="hostingExamples"
+                         class="hosting-examples"
+                         aria-label="Illustrative platform examples"
+                         aria-live="polite">
+                    <p class="hosting-examples-intro">
+                        Examples are illustrative only. Select a company to prefill details and calculate hosting rates.
+                    </p>
+                    <div id="hostingExampleGroups"></div>
+                </section>
+
+                <div class="hosting-field">
+                    <label for="platformName">
+                        <i class="fa-solid fa-building" style="margin-right:6px;color:#0d8a6a;"></i>
+                        Platform name
+                    </label>
+                    <input id="platformName"
+                           name="platformName"
+                           type="text"
+                           maxlength="80"
+                           placeholder="e.g. Green Market"
+                           required>
+                </div>
+
+                <div class="hosting-field">
+                    <label for="companyName">
+                        <i class="fa-solid fa-briefcase" style="margin-right:6px;color:#0d8a6a;"></i>
+                        Company name
+                    </label>
+                    <input id="companyName" 
+                           name="companyName" 
+                           type="text" 
+                           placeholder="e.g. Zomato" 
+                           required>
+                </div>
+
+                <div class="hosting-field">
+                    <label for="subscriptionPlan">
+                        <i class="fa-solid fa-link" style="margin-right:6px;color:#0d8a6a;"></i>
+                        Subscription Plan / Platform Link
+                    </label>
+                    <select id="subscriptionPlan" name="subscriptionPlan">
+                        <option value="">-- Select Subscription / Platform --</option>
+                    </select>
+                    <div id="platformLinkContainer" style="margin-top: 6px; font-size: 13px;"></div>
+                </div>
+
+                <div class="hosting-field">
+                    <label for="hostingDuration">
+                        <i class="fa-solid fa-calendar" style="margin-right:6px;color:#0d8a6a;"></i>
+                        Hosting duration
+                    </label>
+                    <select id="hostingDuration" name="hostingDuration">
+                        <option value="1">1 Month</option>
+                        <option value="3">3 Months</option>
+                        <option value="6">6 Months</option>
+                        <option value="12">12 Months</option>
+                        <option value="custom">Custom (Months)</option>
+                    </select>
+                </div>
+
+                <div class="hosting-field" id="customDurationWrapper" style="display:none;">
+                    <label for="customMonths">Enter custom number of months</label>
+                    <input id="customMonths" type="number" min="1" value="1" />
+                </div>
+
+                <div class="hosting-field">
+                    <label for="platformDescription">
+                        <i class="fa-solid fa-file-lines" style="margin-right:6px;color:#0d8a6a;"></i>
+                        What does your platform do?
+                    </label>
+                    <textarea id="platformDescription"
+                              name="platformDescription"
+                              maxlength="500"
+                              placeholder="Describe the services or products your platform offers."></textarea>
+                </div>
+
+                <div class="total-display">
+                    <span>Estimated hosting total</span>
+                    <strong id="estimatedTotal">₹0.00</strong>
+                </div>
+
+                <div class="currency-converter-card">
+                    <h3>Currency Converter</h3>
+                    <div class="field">
+                        <label for="amount">Amount:</label>
+                        <input type="number" id="amount" value="1" min="0">
+                    </div>
+                    <div class="field">
+                        <label for="from-currency">From:</label>
+                        <select id="from-currency">
+                            <option value="USD" selected>USD - US Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="GBP">GBP - British Pound</option>
+                            <option value="INR">INR - Indian Rupee</option>
+                            <option value="AUD">AUD - Australian Dollar</option>
+                            <option value="CAD">CAD - Canadian Dollar</option>
+                            <option value="JPY">JPY - Japanese Yen</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="to-currency">To:</label>
+                        <select id="to-currency">
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="EUR" selected>EUR - Euro</option>
+                            <option value="GBP">GBP - British Pound</option>
+                            <option value="INR">INR - Indian Rupee</option>
+                            <option value="AUD">AUD - Australian Dollar</option>
+                            <option value="CAD">CAD - Canadian Dollar</option>
+                            <option value="JPY">JPY - Japanese Yen</option>
+                        </select>
+                    </div>
+                    <div class="result" id="result-text">Fetching rates...</div>
+                </div>
+
+                <button class="hosting-submit" type="submit">
+                    <i class="fa-solid fa-arrow-right" style="margin-right:6px;"></i>
+                    Continue to business details
+                </button>
+
+                <p id="hostingMessage"
+                   class="hosting-message"
+                   role="status"
+                   aria-live="polite"></p>
+
+            </form>
+        </main>
+
+        <main class="card">
+            <span class="tag">
+                <i class="fa-solid fa-cloud"></i>CLOUDWISE AI
+            </span>
+
+            <h1>Hosted Platform Bill</h1>
+            <p class="subtitle">Official billing statement and subscription overview.</p>
+
+            <div class="status-grid">
+                <div class="status-box">
+                    <span>Hosting Status</span>
+                    <strong id="hostingStatus">Active / Deployed</strong>
+                </div>
+                <div class="status-box">
+                    <span>Billing Type</span>
+                    <strong id="billingType">Fixed Term</strong>
+                </div>
+                <div class="status-box">
+                    <span>Payment Status</span>
+                    <strong style="color: #10b981;">Paid & Verified</strong>
+                </div>
+            </div>
+
+            <div class="section-title">Customer & Platform Details</div>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <span>Platform Name</span>
+                    <strong id="billPlatformName">-</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Company Name</span>
+                    <strong id="billCompanyName">-</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Client Name</span>
+                    <strong id="billClientName">-</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Email Address</span>
+                    <strong id="billEmail">-</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Categories</span>
+                    <strong id="billCategories">-</strong>
+                </div>
+                <div class="detail-item">
+                    <span>Reference ID (Secure Token)</span>
+                    <strong id="billReferenceId">-</strong>
+                </div>
+            </div>
+
+            <div class="section-title">Cost Breakdown</div>
+            <div class="cost-table">
+                <div class="cost-row">
+                    <span>Monthly Hosting Rate</span>
+                    <strong id="billMonthlyRate">₹0.00</strong>
+                </div>
+                <div class="cost-row">
+                    <span>Hosting Duration</span>
+                    <strong id="billDuration">1 Month</strong>
+                </div>
+                <div class="cost-row">
+                    <span>Total Amount Due</span>
+                    <strong id="billTotal">₹0.00</strong>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="printBtn" type="button">
+                    <i class="fa-solid fa-print"></i> Print Bill
+                </button>
+                <button class="btn btn-secondary" id="emailBtn" type="button">
+                    <i class="fa-solid fa-envelope"></i> Email Bill
+                </button>
+            </div>
+
+            <p id="notificationMsg" class="notification-msg" role="status" aria-live="polite"></p>
+        </main>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        let customerProfile = null;
+
+        const context = ['name', 'email', 'role', 'countryCode', 'country', 'phone']
+            .reduce((query, key) => {
+                const value = params.get(key);
+                if (value) query.set(key, value);
+                return query;
+            }, new URLSearchParams());
+
+        const hostingForm = document.getElementById('hostingForm');
+        const hostingMessage = document.getElementById('hostingMessage');
+        const hostingExamples = document.getElementById('hostingExamples');
+        const hostingExampleGroups = document.getElementById('hostingExampleGroups');
+        const hostingSummary = document.getElementById('hostingSummary');
+        const selectedCompanyBanner = document.getElementById('selectedCompanyBanner');
+        const hostingDuration = document.getElementById('hostingDuration');
+        const customDurationWrapper = document.getElementById('customDurationWrapper');
+        const customMonths = document.getElementById('customMonths');
+        const companyNameInput = document.getElementById('companyName');
+        const estimatedTotalElement = document.getElementById('estimatedTotal');
+        const subscriptionPlanSelect = document.getElementById('subscriptionPlan');
+        const platformLinkContainer = document.getElementById('platformLinkContainer');
+
+        const platformNameInput = hostingForm.elements.platformName;
+        const platformDescriptionInput = hostingForm.elements.platformDescription;
+
+        let monthlyCost = parseFloat(params.get('monthlyCost')) || 2450;
+
+        // Generate a 6-digit secure token starting with 1, 2, or 3
+        let secureToken = "Not submitted";
+        let hostingRequestId = null;
+
+        const platformExamples = {
+            'Food & beverage': [
+                { name: 'DoorDash', logo: 'doordash', region: 'International', monthlyCost: 2150, description: 'Online food ordering and delivery marketplace connecting customers with restaurants.', url: 'https://www.doordash.com' },
+                { name: 'Uber Eats', logo: 'ubereats', region: 'International', monthlyCost: 2300, description: 'Food ordering and delivery platform connecting customers with local restaurants.', url: 'https://www.ubereats.com' },
+                { name: 'Zomato', logo: 'zomato', region: 'Indian', monthlyCost: 2450, description: 'Indian food discovery, restaurant listing, and food ordering platform.', url: 'https://www.zomato.com' },
+                { name: 'Swiggy', logo: 'swiggy', region: 'Indian', monthlyCost: 2250, description: 'Indian food ordering, delivery, and convenience services platform.', url: 'https://www.swiggy.com' },
+                { name: 'EatSure', logo: 'eatsure', region: 'Indian', monthlyCost: 1950, description: 'Indian online food ordering platform offering food from multiple restaurant brands.', url: 'https://www.eatsure.com' }
+            ],
+            'Clothing & fashion': [
+                { name: 'H&M', logo: 'hm', region: 'International', monthlyCost: 1850, description: 'International fashion retailer selling clothing and accessories.', url: 'https://www.hm.com' },
+                { name: 'Zara', logo: 'zara', region: 'International', monthlyCost: 1900, description: 'International fashion retailer offering clothing, footwear, and accessories.', url: 'https://www.zara.com' },
+                { name: 'Myntra', logo: 'myntra', region: 'Indian', monthlyCost: 2200, description: 'Indian online fashion and lifestyle marketplace.', url: 'https://www.myntra.com' },
+                { name: 'AJIO', logo: 'ajio', region: 'Indian', monthlyCost: 2050, description: 'Indian fashion and lifestyle shopping platform.', url: 'https://www.ajio.com' },
+                { name: 'Fabindia', logo: 'fabindia', region: 'Indian', monthlyCost: 1650, description: 'Indian retail brand specializing in clothing, home furnishings, and lifestyle products.', url: 'https://www.fabindia.com' }
+            ],
+            'Teaching & education': [
+                { name: 'Coursera', logo: 'coursera', region: 'International', monthlyCost: 2600, description: 'Online learning platform offering courses and professional certificates.', url: 'https://www.coursera.org' },
+                { name: 'Udemy', logo: 'udemy', region: 'International', monthlyCost: 2350, description: 'Online learning marketplace offering courses across many subjects.', url: 'https://www.udemy.com' },
+                { name: 'Physics Wallah', logo: 'pw', region: 'Indian', monthlyCost: 2450, description: 'Indian education platform providing online courses and exam preparation.', url: 'https://www.pw.live' },
+                { name: 'Unacademy', logo: 'unacademy', region: 'Indian', monthlyCost: 2550, description: 'Indian online learning platform offering courses and competitive exam preparation.', url: 'https://unacademy.com' },
+                { name: "BYJU'S", logo: 'byjus', region: 'Indian-origin', monthlyCost: 2700, description: 'Indian-origin education technology brand providing digital learning resources.', url: 'https://byjus.com' }
+            ],
+            'Health & wellness': [
+                { name: 'Fitbit', logo: 'fitbit', region: 'International', monthlyCost: 2200, description: 'Digital health and fitness platform supporting activity and wellness tracking.', url: 'https://www.fitbit.com' },
+                { name: 'WebMD', logo: 'webmd', region: 'International', monthlyCost: 1350, description: 'Health information platform providing medical information and wellness resources.', url: 'https://www.webmd.com' },
+                { name: 'Practo', logo: 'practo', region: 'Indian', monthlyCost: 2050, description: 'Indian digital healthcare platform for discovering doctors and healthcare services.', url: 'https://www.practo.com' },
+                { name: 'Tata 1mg', logo: 'tata', region: 'Indian', monthlyCost: 2400, description: 'Indian digital healthcare platform for medicines, diagnostics, and health information.', url: 'https://www.1mg.com' },
+                { name: 'HealthifyMe', logo: 'healthifyme', region: 'Indian', monthlyCost: 1950, description: 'Indian digital health and wellness platform for nutrition and fitness.', url: 'https://www.healthifyme.com' }
+            ],
+            'Retail & e-commerce': [
+                { name: 'Amazon', logo: 'amazon', region: 'International', monthlyCost: 3200, description: 'Global e-commerce marketplace offering products across multiple categories.', url: 'https://www.amazon.in' },
+                { name: 'eBay', logo: 'ebay', region: 'International', monthlyCost: 2650, description: 'Online marketplace connecting buyers and sellers of new and used products.', url: 'https://www.ebay.com' },
+                { name: 'Flipkart', logo: 'flipkart', region: 'Indian', monthlyCost: 2950, description: 'Indian e-commerce marketplace offering products across multiple categories.', url: 'https://www.flipkart.com' },
+                { name: 'Meesho', logo: 'meesho', region: 'Indian', monthlyCost: 2300, description: 'Indian online shopping marketplace connecting customers and sellers.', url: 'https://www.meesho.com' },
+                { name: 'JioMart', logo: 'jiomart', region: 'Indian', monthlyCost: 2500, description: 'Indian online shopping platform offering groceries and other consumer products.', url: 'https://www.jiomart.com' }
+            ],
+            'Travel & hospitality': [
+                { name: 'Airbnb', logo: 'airbnb', region: 'International', monthlyCost: 2850, description: 'Accommodation and experiences marketplace connecting guests with hosts.', url: 'https://www.airbnb.co.in' },
+                { name: 'Booking.com', logo: 'booking', region: 'International', monthlyCost: 2900, description: 'Online travel platform for accommodation and travel reservations.', url: 'https://www.booking.com' },
+                { name: 'MakeMyTrip', logo: 'makemytrip', region: 'Indian', monthlyCost: 2700, description: 'Indian online travel platform for flights, hotels, and holiday packages.', url: 'https://www.makemytrip.com' },
+                { name: 'Yatra', logo: 'yatra', region: 'Indian', monthlyCost: 2350, description: 'Indian travel booking platform for flights, hotels, and holiday packages.', url: 'https://www.yatra.com' },
+                { name: 'IRCTC', logo: 'irctc', region: 'Indian', monthlyCost: 2750, description: 'Indian Railways online ticketing and travel services platform.', url: 'https://www.irctc.co.in' }
+            ],
+            'Professional services': [
+                { name: 'Deloitte', logo: 'deloitte', region: 'International', monthlyCost: 1450, description: 'Global professional services organization providing consulting and advisory services.', url: 'https://www.deloitte.com' },
+                { name: 'Accenture', logo: 'accenture', region: 'International', monthlyCost: 1550, description: 'Global professional services company providing technology and business consulting.', url: 'https://www.accenture.com' },
+                { name: 'TCS', logo: 'tcs', region: 'Indian', monthlyCost: 1600, description: 'Indian IT services and consulting company providing enterprise technology solutions.', url: 'https://www.tcs.com' },
+                { name: 'Infosys', logo: 'infosys', region: 'Indian', monthlyCost: 1500, description: 'Indian technology services and consulting company.', url: 'https://www.infosys.com' },
+                { name: 'Wipro', logo: 'wipro', region: 'Indian', monthlyCost: 1400, description: 'Indian technology services and business consulting company.', url: 'https://www.wipro.com' }
+            ],
+            'Home & local services': [
+                { name: 'Taskrabbit', logo: 'taskrabbit', region: 'International', monthlyCost: 2100, description: 'Online platform connecting customers with local service providers.', url: 'https://www.taskrabbit.com' },
+                { name: 'Angi', logo: 'angi', region: 'International', monthlyCost: 1950, description: 'Home services marketplace helping customers find home improvement professionals.', url: 'https://www.angi.com' },
+                { name: 'Urban Company', logo: 'urbancompany', region: 'Indian', monthlyCost: 2400, description: 'Indian platform for booking home and personal services.', url: 'https://www.urbancompany.com' },
+                { name: 'NoBroker', logo: 'nobroker', region: 'Indian', monthlyCost: 2250, description: 'Indian property platform offering real estate and home-related services.', url: 'https://www.nobroker.in' },
+                { name: 'Sulekha', logo: 'sulekha', region: 'Indian', monthlyCost: 1800, description: 'Indian local services marketplace connecting customers with service providers.', url: 'https://www.sulekha.com' }
+            ],
+            'Arts & media': [
+                { name: 'Spotify', logo: 'spotify', region: 'International', monthlyCost: 3500, description: 'Digital audio streaming platform for music and podcasts.', url: 'https://www.spotify.com' },
+                { name: 'YouTube', logo: 'youtube', region: 'International', monthlyCost: 3800, description: 'Online video platform for publishing and watching digital content.', url: 'https://www.youtube.com' },
+                { name: 'JioSaavn', logo: 'jiosaavn', region: 'Indian', monthlyCost: 3150, description: 'Indian music streaming platform offering songs and audio content.', url: 'https://www.jiosaavn.com' },
+                { name: 'Gaana', logo: 'gaana', region: 'Indian', monthlyCost: 2950, description: 'Indian digital music streaming service.', url: 'https://gaana.com' },
+                { name: 'BookMyShow', logo: 'bookmyshow', region: 'Indian', monthlyCost: 2300, description: 'Indian entertainment platform for booking movie tickets and event experiences.', url: 'https://in.bookmyshow.com' }
+            ],
+            'Community & nonprofit': [
+                { name: 'GoFundMe', logo: 'gofundme', region: 'International', monthlyCost: 1900, description: 'Online fundraising platform supporting personal and charitable causes.', url: 'https://www.gofundme.com' },
+                { name: 'Kickstarter', logo: 'kickstarter', region: 'International', monthlyCost: 2100, description: 'Crowdfunding platform for creative projects and new ideas.', url: 'https://www.kickstarter.com' },
+                { name: 'Give.do', logo: 'give', region: 'Indian', monthlyCost: 1650, description: 'Indian nonprofit fundraising platform supporting charitable causes.', url: 'https://www.give.do' },
+                { name: 'Ketto', logo: 'ketto', region: 'Indian', monthlyCost: 1850, description: 'Indian crowdfunding platform for medical, social, and charitable fundraising.', url: 'https://www.ketto.org' },
+                { name: 'Milaap', logo: 'milaap', region: 'Indian', monthlyCost: 1750, description: 'Indian crowdfunding platform supporting personal and social causes.', url: 'https://milaap.org' }
+            ],
+            'Technology': [
+                { name: 'GitHub', logo: 'github', region: 'International', monthlyCost: 3100, description: 'Software development platform for code hosting and collaboration.', url: 'https://github.com' },
+                { name: 'Microsoft Azure', logo: 'azure', region: 'International', monthlyCost: 3400, description: 'Cloud computing platform for building and managing applications.', url: 'https://azure.microsoft.com' },
+                { name: 'Zoho', logo: 'zoho', region: 'Indian', monthlyCost: 2500, description: 'Indian technology company providing business software and cloud applications.', url: 'https://www.zoho.com' },
+                { name: 'Freshworks', logo: 'freshworks', region: 'Indian-origin', monthlyCost: 2650, description: 'Software company founded in India providing customer and employee experience software.', url: 'https://www.freshworks.com' },
+                { name: 'BrowserStack', logo: 'browserstack', region: 'Indian-origin', monthlyCost: 3300, description: 'Technology company founded in India providing browser and application testing tools.', url: 'https://www.browserstack.com' }
+            ],
+            'Other': [
+                { name: 'Craigslist', logo: 'craigslist', region: 'International', monthlyCost: 1500, description: 'Online classifieds platform for local listings and community services.', url: 'https://www.craigslist.org' },
+                { name: 'Reddit', logo: 'reddit', region: 'International', monthlyCost: 2800, description: 'Online community platform organized around interests and discussions.', url: 'https://www.reddit.com' },
+                { name: 'OLX India', logo: 'olx', region: 'Indian market', monthlyCost: 2250, description: 'Online classifieds marketplace for buying and selling pre-owned goods in India.', url: 'https://www.olx.in' },
+                { name: 'IndiaMART', logo: 'indiamart', region: 'Indian', monthlyCost: 2100, description: 'Indian B2B marketplace connecting businesses, suppliers, and buyers.', url: 'https://www.indiamart.com' },
+                { name: 'Justdial', logo: 'justdial', region: 'Indian', monthlyCost: 1950, description: 'Indian local search platform for discovering businesses and services.', url: 'https://www.justdial.com' }
+            ]
+        };
+
+        function populateSubscriptionDropdown() {
+            subscriptionPlanSelect.innerHTML = '<option value="">-- Select Subscription / Platform --</option>';
+            const selectedCategories = getSelectedCategories();
+            
+            selectedCategories.forEach(cat => {
+                if (platformExamples[cat]) {
+                    platformExamples[cat].forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item.url;
+                        opt.textContent = item.name;
+                        subscriptionPlanSelect.appendChild(opt);
+                    });
+                }
+            });
+        }
+
+        let selectedExample = null;
+
+        function getSelectedCategories() {
+            return [
+                ...hostingForm.querySelectorAll('input[name="category"]:checked')
+            ].map(input => input.value);
+        }
+
+        function syncCategorySummary() {
+            const selectedCategories = getSelectedCategories();
+            hostingSummary.replaceChildren();
+
+            selectedCategories.forEach(category => {
+                const pill = document.createElement('span');
+                pill.className = 'hosting-summary-pill';
+                pill.textContent = category;
+                hostingSummary.appendChild(pill);
+            });
+        }
+
+        function calculateTotal() {
+            let months = 1;
+            if (hostingDuration.value === 'custom') {
+                months = parseInt(customMonths.value, 10) || 1;
+            } else {
+                months = parseInt(hostingDuration.value, 10) || 1;
+            }
+            const total = monthlyCost * months;
+            estimatedTotalElement.textContent = `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Update Bill Section as well
+            const clientName = customerProfile?.name || 'Not signed in';
+            const email = customerProfile?.email || '-';
+            const categories = getSelectedCategories().join(', ') || 'Professional services';
+            const platformName = platformNameInput.value || 'CloudWise Platform';
+            const companyName = companyNameInput.value || 'Enterprise Corp';
+
+            document.getElementById('billPlatformName').textContent = platformName;
+            document.getElementById('billCompanyName').textContent = companyName;
+            document.getElementById('billClientName').textContent = clientName;
+            document.getElementById('billEmail').textContent = email;
+            document.getElementById('billCategories').textContent = categories;
+            document.getElementById('billDuration').textContent = `${months} Month${months > 1 ? 's' : ''}`;
+            document.getElementById('billMonthlyRate').textContent = `₹${monthlyCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('billTotal').textContent = `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('billReferenceId').textContent = secureToken;
+            
+            const userNameDisplay = document.getElementById('userNameDisplay');
+            if (userNameDisplay && clientName) {
+                userNameDisplay.textContent = clientName;
+            }
+        }
+
+        function updateExampleSelection() {
+            hostingExampleGroups
+                .querySelectorAll('.hosting-example-option')
+                .forEach(button => {
+                    const isSelected = selectedExample &&
+                        button.dataset.category === selectedExample.category &&
+                        button.dataset.exampleName === selectedExample.name;
+
+                    button.setAttribute('aria-pressed', String(Boolean(isSelected)));
+                });
+        }
+
+        function createCompanyLogo(example) {
+            const wrapper = document.createElement('span');
+            wrapper.className = 'brand-mark';
+            wrapper.textContent = example.name.charAt(0).toUpperCase();
+            wrapper.setAttribute('aria-hidden', 'true');
+
+            const logo = document.createElement('img');
+            logo.className = 'company-logo';
+            logo.alt = '';
+            logo.loading = 'lazy';
+            logo.referrerPolicy = 'no-referrer';
+
+            logo.addEventListener('error', () => {
+                logo.replaceWith(wrapper);
+            }, { once: true });
+
+            logo.src = `https://cdn.simpleicons.org/${encodeURIComponent(example.logo)}`;
+            return logo;
+        }
+
+        function renderPlatformExamples() {
+            const selectedCategories = getSelectedCategories();
+            hostingExampleGroups.replaceChildren();
+
+            selectedCategories.forEach(categoryValue => {
+                const examples = platformExamples[categoryValue];
+                if (!examples) return;
+
+                const group = document.createElement('div');
+                group.className = 'hosting-example-group';
+                group.setAttribute('role', 'group');
+                group.setAttribute('aria-label', `${categoryValue} examples`);
+
+                const heading = document.createElement('h2');
+                heading.textContent = categoryValue;
+
+                const options = document.createElement('div');
+                options.className = 'hosting-example-options';
+
+                examples.forEach(example => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'hosting-example-option';
+                    button.dataset.category = categoryValue;
+                    button.dataset.exampleName = example.name;
+                    button.setAttribute('aria-pressed', 'false');
+                    button.setAttribute(
+                        'aria-label',
+                        `Use ${example.name} as an illustrative ${categoryValue} platform`
+                    );
+
+                    const main = document.createElement('span');
+                    main.className = 'hosting-example-main';
+                    main.appendChild(createCompanyLogo(example));
+
+                    const name = document.createElement('span');
+                    name.className = 'hosting-example-name';
+                    name.textContent = example.name;
+
+                    const region = document.createElement('span');
+                    region.className = 'hosting-example-region';
+                    region.textContent = example.region;
+
+                    main.append(name, region);
+
+                    const cost = document.createElement('span');
+                    cost.className = 'hosting-example-cost';
+                    cost.textContent = `₹${Number(example.monthlyCost).toLocaleString('en-IN')}/mo`;
+
+                    button.append(main, cost);
+
+                    button.addEventListener('click', () => {
+                        selectedExample = {
+                            category: categoryValue,
+                            name: example.name,
+                            monthlyCost: example.monthlyCost
+                        };
+
+                        monthlyCost = example.monthlyCost;
+                        platformNameInput.value = example.name;
+                        companyNameInput.value = example.name;
+                        platformDescriptionInput.value = example.description;
+
+                        subscriptionPlanSelect.value = example.url;
+                        updatePlatformLink();
+
+                        selectedCompanyBanner.style.display = 'flex';
+                        selectedCompanyBanner.replaceChildren();
+                        const bannerLogo = createCompanyLogo(example);
+                        bannerLogo.style.width = '24px';
+                        bannerLogo.style.height = '24px';
+                        const bannerText = document.createElement('span');
+                        bannerText.innerHTML = `<strong>${example.name}</strong>`;
+                        selectedCompanyBanner.append(bannerLogo, bannerText);
+
+                        hostingMessage.textContent = '';
+                        hostingMessage.style.color = '#c0392b';
+
+                        updateExampleSelection();
+                        calculateTotal();
+                    });
+
+                    options.appendChild(button);
+                });
+
+                group.append(heading, options);
+                hostingExampleGroups.appendChild(group);
+            });
+
+            hostingExamples.hidden =
+                selectedCategories.length === 0 ||
+                hostingExampleGroups.children.length === 0;
+
+            updateExampleSelection();
+        }
+
+        function updatePlatformLink() {
+            const selectedVal = subscriptionPlanSelect.value;
+            if (selectedVal) {
+                platformLinkContainer.innerHTML = `<a href="${selectedVal}" target="_blank" style="color: #10b981; text-decoration: underline;">Visit selected platform link: ${selectedVal}</a>`;
+            } else {
+                platformLinkContainer.innerHTML = '';
+            }
+        }
+
+        subscriptionPlanSelect.addEventListener('change', () => {
+            updatePlatformLink();
+            const selectedOptionText = subscriptionPlanSelect.options[subscriptionPlanSelect.selectedIndex].text;
+            if (subscriptionPlanSelect.value) {
+                companyNameInput.value = selectedOptionText;
+                platformNameInput.value = selectedOptionText;
+            }
+        });
+
+        hostingDuration.addEventListener('change', () => {
+            if (hostingDuration.value === 'custom') {
+                customDurationWrapper.style.display = 'grid';
+            } else {
+                customDurationWrapper.style.display = 'none';
+            }
+            calculateTotal();
+        });
+
+        customMonths.addEventListener('input', calculateTotal);
+        platformNameInput.addEventListener('input', calculateTotal);
+        companyNameInput.addEventListener('input', calculateTotal);
+
+        hostingForm
+            .querySelectorAll('input[name="category"]')
+            .forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    const selectedCategories = getSelectedCategories();
+
+                    if (
+                        selectedExample &&
+                        !selectedCategories.includes(selectedExample.category)
+                    ) {
+                        selectedExample = null;
+                        selectedCompanyBanner.style.display = 'none';
+                    }
+
+                    syncCategorySummary();
+                    renderPlatformExamples();
+                    populateSubscriptionDropdown();
+                    calculateTotal();
+                });
+            });
+
+        hostingForm.addEventListener('submit', async event => {
+            event.preventDefault();
+
+            const platformName = platformNameInput.value.trim();
+            const companyName = companyNameInput.value.trim();
+
+            if (!platformName) {
+                hostingMessage.style.color = '#c0392b';
+                hostingMessage.textContent = 'Please enter a platform name.';
+                platformNameInput.focus();
+                return;
+            }
+
+            if (!companyName) {
+                hostingMessage.style.color = '#c0392b';
+                hostingMessage.textContent = 'Please enter a company name.';
+                companyNameInput.focus();
+                return;
+            }
+
+            if (getSelectedCategories().length === 0) {
+                hostingMessage.style.color = '#c0392b';
+                hostingMessage.textContent = 'Please select at least one platform category.';
+                return;
+            }
+
+            const button=hostingForm.querySelector('[type=submit]');button.disabled=true;
+            try{const r=await fetch('/api/service-requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({track:'hosting',platformName,companyName,categories:getSelectedCategories().join(', '),platformDescription:platformDescriptionInput.value,duration:hostingDuration.value==='custom'?Number(customMonths.value):Number(hostingDuration.value),monthlyPrice:monthlyCost,currency:'INR',fullName:customerProfile?.name||'',email:customerProfile?.email||''})});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.message);secureToken=j.token;hostingRequestId=j.requestId;hostingMessage.textContent='Request submitted. Save tracking token: '+j.token+' | '+(j.delivery?.message||'');}catch(e){hostingMessage.textContent=e.message;button.disabled=false;return;}
+            hostingMessage.style.color = '#0d8a6a';
+            calculateTotal();
+        });
+
+        // Print functionality
+        document.getElementById('printBtn').addEventListener('click', () => {
+            window.print();
+        });
+
+        // Real hosting bill email functionality
+        document.getElementById('emailBtn').addEventListener('click', async () => {
+            const msg = document.getElementById('notificationMsg');
+            const button = document.getElementById('emailBtn');
+
+            if (!hostingRequestId || !/^\d{6}$/.test(secureToken)) {
+                msg.style.color = '#c0392b';
+                msg.textContent = 'Please submit your hosting request first.';
+                return;
+            }
+
+            button.disabled = true;
+            msg.style.color = '#0d8a6a';
+            msg.textContent = 'Sending your hosting bill...';
+
+            try {
+                const response = await fetch('/api/customer/email-hosting-bill', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        requestId: hostingRequestId,
+                        token: secureToken
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.ok) {
+                    throw new Error(result.message || 'Email failed.');
+                }
+
+                msg.style.color = '#0d8a6a';
+                msg.textContent = result.message;
+
+            } catch (error) {
+                msg.style.color = '#c0392b';
+                msg.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        /* Live Currency Converter Script Integration */
+        const amountInput = document.getElementById('amount');
+        const fromCurrency = document.getElementById('from-currency');
+        const toCurrency = document.getElementById('to-currency');
+        const resultText = document.getElementById('result-text');
+
+        async function convertCurrency() {
+            const amount = amountInput.value;
+            const from = fromCurrency.value;
+            const to = toCurrency.value;
+
+            if (amount === '' || amount <= 0) {
+                resultText.innerText = "Please enter a valid amount";
+                return;
+            }
+
+            try {
+                const response = await fetch(`https://open.er-api.com/v6/latest/${from}`);
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+                const rate = data.rates[to];
+                const convertedAmount = (amount * rate).toFixed(2);
+                
+                resultText.innerText = `${amount} ${from} = ${convertedAmount} ${to}`;
+            } catch (error) {
+                resultText.innerText = "Error fetching exchange rates.";
+                console.error("API Error:", error);
+            }
+        }
+
+        amountInput.addEventListener('input', convertCurrency);
+        fromCurrency.addEventListener('change', convertCurrency);
+        toCurrency.addEventListener('change', convertCurrency);
+        convertCurrency();
+
+        /* Shared theme setting across all pages */
+        const THEME_KEY = 'cloudwiseTheme';
+        const themeToggle = document.querySelector('.theme-toggle');
+
+        function applyTheme(isDark) {
+            document.body.classList.toggle('dark-theme', isDark);
+            themeToggle.textContent = isDark
+                ? '🌙 Dark mode'
+                : '☀️ Light mode';
+        }
+
+        applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = !document.body.classList.contains('dark-theme');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            applyTheme(isDark);
+        });
+
+        syncCategorySummary();
+        renderPlatformExamples();
+        populateSubscriptionDropdown();
+        calculateTotal();
+        async function refreshCustomer() {
+            customerProfile = null;
+            calculateTotal();
+            try {
+                const response = await fetch('/api/customer/session', {cache:'no-store'});
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw Error('Please log in again.');
+                customerProfile = data.profile;
+            } catch (error) { hostingMessage.textContent = 'Unable to verify customer session. Please log in again.'; }
+            calculateTotal();
+        }
+        refreshCustomer();
+        window.addEventListener('pageshow', event => { if (event.persisted) refreshCustomer(); });
+    </script>
+
+<script src="claro.js" defer></script>
+<script src="i18n.js"></script>
+</body>
+</html>

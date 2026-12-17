@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="demo-api.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Cloud migration</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 32px 20px; }
+    .top-bar { position: fixed; top: 20px; right: 20px; z-index: 2; }
+    .card { width: min(680px, 100%); margin: 44px 0 24px; padding: 36px; border: 1px solid var(--theme-border); border-radius: 12px; background: var(--theme-card); box-shadow: 0 12px 36px rgba(15, 23, 42, .1); }
+    .tag { display: inline-block; margin-bottom: 12px; color: #087f5b; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+    h1 { margin-bottom: 8px; font-size: 24px; }
+    .intro { margin-bottom: 24px; color: var(--theme-muted); font-size: 13px; line-height: 1.5; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { min-width: 0; }
+    .field.full-width { grid-column: 1 / -1; }
+    label, legend { display: block; margin-bottom: 7px; color: var(--theme-muted); font-size: 12px; font-weight: 600; }
+    input, select, textarea, .provider-trigger { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid var(--theme-border); border-radius: 7px; background: var(--theme-control); color: var(--theme-text); font: inherit; font-size: 14px; }
+    textarea { min-height: 96px; resize: vertical; }
+    input:focus, select:focus, textarea:focus, .provider-trigger:focus-visible, .provider-option:focus-visible { outline: 2px solid var(--theme-action-bg); outline-offset: 2px; }
+    .phone-input-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+    .phone-country-code { display: flex; align-items: center; padding: 0 12px; border: 1px solid var(--theme-border); border-radius: 7px; background: var(--theme-line); color: var(--theme-muted); font-size: 14px; }
+    .scope-options { display: flex; flex-wrap: wrap; gap: 16px; }
+    .scope-option { display: inline-flex; align-items: center; gap: 7px; color: var(--theme-text); font-size: 13px; }
+    .scope-option input { width: 16px; min-height: 16px; margin: 0; accent-color: var(--theme-action-bg); }
+    .reason-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .reason-option { display: flex; align-items: flex-start; gap: 9px; padding: 10px; border: 1px solid var(--theme-border); border-radius: 7px; background: var(--theme-control); color: var(--theme-text); font-size: 12px; line-height: 1.4; cursor: pointer; }
+    .reason-option:has(input:checked) { border-color: var(--theme-action-bg); background: var(--theme-line); }
+    .reason-option input { flex: 0 0 auto; width: 16px; min-height: 16px; margin: 0; accent-color: var(--theme-action-bg); }
+    .custom-reason-field { margin-top: 10px; }
+    .provider-picker { position: relative; }
+    .provider-route { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 14px; }
+    .route-arrow { padding-bottom: 12px; color: var(--theme-action-bg); font-size: 18px; }
+    .provider-trigger { display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; }
+    .provider-trigger .provider-icon { width: 30px; height: 30px; font-size: 12px; }
+    .provider-trigger .provider-label { flex: 1; }
+    .provider-trigger .provider-placeholder { color: var(--theme-muted); }
+    .provider-menu { position: absolute; top: calc(100% + 5px); left: 0; z-index: 5; display: grid; width: 100%; max-height: 270px; overflow-y: auto; padding: 5px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-card); box-shadow: 0 12px 28px rgba(15, 23, 42, .16); }
+    .provider-menu[hidden] { display: none; }
+    .provider-option { display: flex; align-items: center; gap: 10px; padding: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--theme-text); text-align: left; cursor: pointer; }
+    .provider-option:hover, .provider-option[aria-selected="true"] { background: var(--theme-line); }
+    .provider-option .provider-icon { width: 30px; height: 30px; font-size: 12px; }
+    .provider-name { font-size: 13px; font-weight: 600; }
+    .provider-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+    .provider-icon.aws { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .provider-icon.azure { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    .provider-icon.gcp { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .provider-icon.oracle { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .provider-icon.ibm { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .provider-icon.alibaba { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .provider-icon.digitalocean { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .provider-icon.linode { background: linear-gradient(135deg, #4f46e5, #3730a3); }
+    .provider-icon.vultr { background: linear-gradient(135deg, #ec4899, #be185d); }
+    .provider-icon.scaleway { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+    .submit { width: 100%; min-height: 44px; margin-top: 20px; border: 0; border-radius: 7px; background: var(--theme-action-bg); color: var(--theme-action-text); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .submit:hover { background: var(--theme-action-hover); }
+    .submit:disabled { cursor: wait; opacity: .7; }
+    .message { min-height: 18px; margin-top: 12px; color: #c0392b; font-size: 12px; }
+    .result { margin-top: 18px; padding: 16px; border: 1px solid var(--theme-action-bg); border-radius: 8px; background: var(--theme-line); }
+    .result h2 { margin-bottom: 6px; font-size: 16px; }
+    .result p { color: var(--theme-muted); font-size: 12px; line-height: 1.5; }
+    .migration-route-summary { display: block; margin-top: 8px; color: var(--theme-text); font-weight: 600; }
+    .token { display: inline-block; margin: 10px 0 2px; padding: 9px 14px; border-radius: 6px; background: var(--theme-card); color: var(--theme-text); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 24px; font-weight: 700; letter-spacing: .18em; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .result-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 9px 14px; border: 1px solid var(--theme-border); border-radius: 7px; background: transparent; color: var(--theme-text); font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .result-link.primary { border-color: var(--theme-action-bg); background: var(--theme-action-bg); color: var(--theme-action-text); }
+    .result-note { margin-top: 8px; }
+    
+    /* Bill output print styling */
+    .bill-details-box { margin-top: 14px; padding: 14px; border-radius: 6px; background: var(--theme-card); border: 1px solid var(--theme-border); font-size: 12px; color: var(--theme-text); }
+    .bill-details-box h3 { margin-bottom: 8px; font-size: 14px; border-bottom: 1px solid var(--theme-border); padding-bottom: 4px; }
+    .bill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+    .bill-item span { font-weight: 600; color: var(--theme-muted); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #migrationResult, #migrationResult * { visibility: visible; }
+      #migrationResult { position: absolute; left: 0; top: 0; width: 100%; border: none; background: #fff !important; color: #000 !important; }
+      .result-actions { display: none; }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 20px 14px; }
+      .top-bar { top: 12px; right: 12px; }
+      .card { margin-top: 56px; padding: 26px 20px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full-width { grid-column: auto; }
+      .provider-route { grid-column: auto; grid-template-columns: 1fr; gap: 10px; }
+      .route-arrow { justify-self: center; padding: 0; transform: rotate(90deg); }
+      .reason-options { grid-template-columns: 1fr; }
+    }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body class="auth-page">
+  <details class="profile-menu" data-user-profile>
+    <summary data-profile-name>CloudWise user</summary>
+    <div class="profile-details">
+      <div class="profile-detail"><span class="profile-detail-label">Email</span><span class="profile-detail-value" data-profile-email>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Phone</span><span class="profile-detail-value" data-profile-phone>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Current country</span><span class="profile-detail-value" data-profile-country>Not provided</span></div>
+    </div>
+  </details>
+  <div class="top-bar"><button class="theme-toggle" type="button">☀️ Light mode</button></div>
+  <main class="card">
+    <span class="tag"><i class="fa-solid fa-cloud"></i> CLOUDWISE AI</span>
+    <h1>Cloud migration request</h1>
+    <p class="intro">Tell us about your current storage and where you would like to migrate it. A unique six-digit request token will be generated when you submit. A destination-storage estimate is available only when live provider pricing is published for your selection.</p>
+    <form id="migrationForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text" minlength="2" maxlength="120" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="country">Current country location</label>
+          <select id="country" name="country" required>
+            <option value="India" data-country-code="+91">🇮🇳 India (+91)</option>
+            <option value="United States" data-country-code="+1">🇺🇸 United States (+1)</option>
+            <option value="United Kingdom" data-country-code="+44">🇬🇧 United Kingdom (+44)</option>
+            <option value="Australia" data-country-code="+61">🇦🇺 Australia (+61)</option>
+            <option value="United Arab Emirates" data-country-code="+971">🇦🇪 United Arab Emirates (+971)</option>
+            <option value="Singapore" data-country-code="+65">🇸🇬 Singapore (+65)</option>
+            <option value="Japan" data-country-code="+81">🇯🇵 Japan (+81)</option>
+            <option value="Germany" data-country-code="+49">🇩🇪 Germany (+49)</option>
+            <option value="France" data-country-code="+33">🇫🇷 France (+33)</option>
+            <option value="Canada" data-country-code="+1">🇨🇦 Canada (+1)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="phone">Phone number (10 digits)</label>
+          <div class="phone-input-row">
+            <span class="phone-country-code" id="phoneCountryCode" aria-hidden="true">+91</span>
+            <input id="phone" name="phone" type="tel" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}" autocomplete="tel-national" placeholder="Enter 10-digit number" aria-describedby="phoneHelp" required>
+          </div>
+          <small id="phoneHelp" style="display:block;margin-top:6px;color:var(--theme-muted);font-size:11px">Enter 10 digits without the country code.</small>
+        </div>
+        <div class="field">
+          <label for="currentStorageGb">Current storage (GB)</label>
+          <input id="currentStorageGb" name="currentStorageGb" type="number" min="0.01" step="any" required>
+        </div>
+        <div class="field">
+          <label for="storageTier">Destination storage class</label>
+          <select id="storageTier" name="storageTier" required>
+            <option value="standard">Standard</option>
+            <option value="infrequent">Infrequent access</option>
+            <option value="archive">Archive</option>
+            <option value="premium">Premium</option>
+          </select>
+          <small style="display:block;margin-top:6px;color:var(--theme-muted);font-size:11px">Only live published destination storage rates are used. This is a monthly storage estimate, not a migration-operation fee.</small>
+        </div>
+        <div class="provider-route">
+          <div class="field">
+            <label for="sourceProviderTrigger">From cloud provider</label>
+            <div class="provider-picker">
+              <button class="provider-trigger" id="sourceProviderTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="sourceProviderMenu">
+                <span class="provider-label provider-placeholder">Choose source provider</span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="provider-menu" id="sourceProviderMenu" role="group" aria-label="Source cloud service providers" hidden></div>
+            </div>
+          </div>
+          <i class="route-arrow fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <div class="field">
+            <label for="destinationProviderTrigger">To cloud provider</label>
+            <div class="provider-picker">
+              <button class="provider-trigger" id="destinationProviderTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="destinationProviderMenu">
+                <span class="provider-label provider-placeholder">Choose destination provider</span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="provider-menu" id="destinationProviderMenu" role="group" aria-label="Destination cloud service providers" hidden></div>
+            </div>
+          </div>
+        </div>
+        <fieldset class="field full-width" style="border:0">
+          <legend>How much storage do you want to migrate?</legend>
+          <div class="scope-options">
+            <label class="scope-option"><input type="radio" name="migrationScope" value="full" required checked> Full storage</label>
+            <label class="scope-option"><input type="radio" name="migrationScope" value="partial" required> Partial storage</label>
+            <label class="scope-option"><input type="radio" name="migrationScope" value="custom" required> Custom amount</label>
+          </div>
+        </fieldset>
+        <div class="field full-width" id="partialStorageField" hidden>
+          <label for="partialStoragePercent">Partial storage amount</label>
+          <select id="partialStoragePercent" name="partialStoragePercent" disabled>
+            <option value="25">25% of current storage</option>
+            <option value="50">50% of current storage</option>
+            <option value="75">75% of current storage</option>
+          </select>
+          <small id="partialStorageEstimate" style="display:block;margin-top:6px;color:var(--theme-muted);font-size:11px" aria-live="polite">Enter your current storage to see the amount to migrate.</small>
+        </div>
+        <div class="field full-width" id="customStorageField" hidden>
+          <label for="storageToMigrateGb">Custom storage to migrate (GB)</label>
+          <input id="storageToMigrateGb" name="storageToMigrateGb" type="number" min="0.01" step="any" aria-describedby="storageLimitHelp" disabled>
+          <small id="storageLimitHelp" style="display:block;margin-top:6px;color:var(--theme-muted);font-size:11px">Enter your current storage first. You cannot migrate more than you have.</small>
+        </div>
+        <fieldset class="field full-width" style="border:0">
+          <legend>Why are you migrating?</legend>
+          <div class="reason-options">
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Poor service or customer support" required> Poor service or customer support</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="High or unpredictable costs" required> High or unpredictable costs</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Performance or speed problems" required> Performance or speed problems</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Reliability or availability issues" required> Reliability or availability issues</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Need better security or compliance" required> Need better security or compliance</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Need more storage or scalability" required> Need more storage or scalability</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Missing features or services" required> Missing features or services</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Avoid vendor lock-in" required> Avoid vendor lock-in</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Better regional availability or latency" required> Better regional availability or latency</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Business needs have changed" required> Business needs have changed</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Consolidate cloud services" required> Consolidate cloud services</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="Modernize technology or infrastructure" required> Modernize technology or infrastructure</label>
+            <label class="reason-option"><input type="radio" name="migrationReason" value="custom" required> Custom reason</label>
+          </div>
+          <div class="custom-reason-field" id="customReasonField" hidden>
+            <label for="customReason">Tell us your reason</label>
+            <textarea id="customReason" name="customReason" minlength="3" maxlength="1000" disabled></textarea>
+          </div>
+        </fieldset>
+      </div>
+      <button class="submit" id="submitMigration" type="submit">Submit migration request</button>
+      <p class="message" id="migrationMessage" role="alert" aria-live="polite"></p>
+    </form>
+    <section class="result" id="migrationResult" aria-live="polite" hidden>
+      <h2>Request submitted & Bill summary</h2>
+      <p>Your migration request was recorded for this provider transfer:<strong class="migration-route-summary" id="migrationRouteSummary"></strong><span id="migrationTokenInstruction">Your unique six-digit request token is shown below. Save it for your records; it will not be issued again.</span></p>
+      <output class="token" id="migrationToken" aria-label="Six-digit migration request token">023859</output>
+      
+      <!-- Generated Bill Summary Box -->
+      <div class="bill-details-box" id="billDetailsBox">
+        <h3>Migration Bill Statement</h3>
+        <div class="bill-grid">
+          <div class="bill-item"><span>Full Name:</span> <span id="billName">-</span></div>
+          <div class="bill-item"><span>Email:</span> <span id="billEmail">-</span></div>
+          <div class="bill-item"><span>Country:</span> <span id="billCountry">-</span></div>
+          <div class="bill-item"><span>Phone:</span> <span id="billPhone">-</span></div>
+          <div class="bill-item"><span>Storage (GB):</span> <span id="billStorage">-</span></div>
+          <div class="bill-item"><span>Storage Tier:</span> <span id="billTier">-</span></div>
+          <div class="bill-item"><span>Migration Scope:</span> <span id="billScope">-</span></div>
+          <div class="bill-item"><span>Migration Reason:</span> <span id="billReason">-</span></div>
+      </div>
+    </div>
+
+      <p class="result-note" id="migrationReference"></p>
+      <p class="result-note" id="migrationBillingNotice"></p>
+      <div class="result-actions">
+        <button class="result-link primary" type="button" onclick="window.print()">🖨️ Print Bill</button>
+        <button type="button" class="result-link" id="emailBillLink">✉️ Email Bill</button><p id="emailBillStatus" role="status" aria-live="polite"></p>
+        <a class="result-link primary" id="providerSubscriptionLink" href="#" target="_blank" rel="noopener">🚀 Destination Portal Subscription</a>
+        <a class="result-link" id="viewMigrationBill" href="migration-bill.html" hidden>View migration bill</a>
+        <a class="result-link" href="migration-bill.html">View migration bill history</a>
+        <button class="result-link" id="startAnotherMigration" type="button" hidden>Start another migration</button>
+      </div>
+    </section>
+  </main>
+  <script src="cloud-migration.js"></script>
+  <script src="user-profile.js"></script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+
+<script src="request-bill-email.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

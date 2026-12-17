@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Cancellation request</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 24px; background: var(--theme-bg); color: var(--theme-text); }
+    .top-bar { position: absolute; top: 20px; right: 20px; }
+    .request-card { width: min(620px, 100%); padding: 32px; border: 1px solid var(--theme-border); border-radius: 14px; background: var(--theme-card); box-shadow: 0 12px 36px rgba(15, 23, 42, .1); }
+    .tag { display: inline-block; margin-bottom: 12px; color: #0d8a6a; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+    h1 { margin-bottom: 8px; font-size: 23px; }
+    .intro, .step-help { color: var(--theme-muted); font-size: 13px; line-height: 1.55; }
+    .intro { margin-bottom: 22px; }
+    .progress-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--theme-muted); font-size: 12px; font-weight: 700; }
+    .progress-track { height: 6px; margin-bottom: 22px; overflow: hidden; border-radius: 99px; background: var(--theme-line); }
+    .progress-fill { width: 20%; height: 100%; border-radius: inherit; background: #0d8a6a; transition: width .2s ease; }
+    .step-panel[hidden], .completion[hidden] { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .step-panel h2 { margin-bottom: 6px; font-size: 17px; }
+    .step-help { margin-bottom: 14px; }
+    .step-input { width: 100%; min-height: 46px; padding: 11px 12px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-control); color: var(--theme-text); font: inherit; font-size: 14px; }
+    textarea.step-input { min-height: 90px; resize: vertical; }
+    .step-input:focus-visible, .action-button:focus-visible, .copy-button:focus-visible, .back-link:focus-visible { outline: 2px solid #20c997; outline-offset: 3px; }
+    .wizard-message { min-height: 20px; margin-top: 12px; color: #c24132; font-size: 12px; }
+    .wizard-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .action-button, .copy-button { min-height: 42px; padding: 10px 16px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-control); color: var(--theme-text); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .action-button[type="submit"], .copy-button { border: 0; background: linear-gradient(135deg, #20c997, #0d8a6a); color: #fff; }
+    .action-button:hover, .copy-button:hover { filter: brightness(1.08); }
+    .back-link { display: inline-block; margin-top: 20px; color: var(--theme-muted); font-size: 12px; text-decoration: none; }
+    .completion { text-align: left; }
+    .completion h2 { margin-bottom: 10px; font-size: 20px; text-align: center; }
+    .completion p { color: var(--theme-muted); font-size: 13px; line-height: 1.55; text-align: center; }
+    .token { display: inline-block; margin: 10px 0; padding: 10px 16px; border: 1px solid var(--theme-border); border-radius: 9px; background: var(--theme-control); color: var(--theme-text); font: 800 24px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .2em; }
+    .copy-status { min-height: 20px; margin-top: 6px; color: var(--theme-muted); font-size: 12px; text-align: center; }
+    .provider-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+    .provider-card { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-control); cursor: pointer; font-size: 13px; font-weight: 500; }
+    .provider-card input { accent-color: #0d8a6a; }
+    .provider-card img { width: 22px; height: 22px; object-fit: contain; }
+    .bill-details-box { background: var(--theme-control); border: 1px solid var(--theme-border); border-radius: 8px; padding: 16px; margin: 16px 0; font-size: 13px; line-height: 1.6; max-height: 280px; overflow-y: auto; }
+    .bill-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--theme-border); padding: 6px 0; gap: 12px; }
+    .bill-row:last-child { border-bottom: none; }
+    .bill-label { color: var(--theme-muted); font-weight: 600; flex-shrink: 0; }
+    .bill-actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .bill-btn { min-height: 38px; padding: 8px 14px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-control); color: var(--theme-text); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .bill-btn:hover { background: var(--theme-border); }
+    @media (max-width: 520px) { .request-card { padding: 26px 20px; } h1 { font-size: 21px; } .provider-grid { grid-template-columns: 1fr; } }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body class="auth-page">
+  <details class="profile-menu" data-user-profile>
+    <summary data-profile-name>CloudWise user</summary>
+    <div class="profile-details">
+      <div class="profile-detail"><span class="profile-detail-label">Email</span><span class="profile-detail-value" data-profile-email>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Phone</span><span class="profile-detail-value" data-profile-phone>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Current country</span><span class="profile-detail-value" data-profile-country>Not provided</span></div>
+    </div>
+  </details>
+  <div class="top-bar"><button class="theme-toggle" type="button">☀️ Light mode</button></div>
+  <main class="request-card">
+    <span class="tag">CLOUDWISE AI</span>
+    <h1>Request plan cancellation</h1>
+    <p class="intro">Enter the account details needed to identify your plan. We’ll guide you step by step.</p>
+    <div id="requestFlow">
+      <div class="progress-label"><span id="stepLabel">Step 1 of 6</span><span id="stepName">User information</span></div>
+      <div class="progress-track" role="progressbar" aria-label="Cancellation form progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <form id="cancellationForm" novalidate>
+        
+        <!-- Step 1: User Information -->
+        <section class="step-panel" aria-labelledby="userInfoHeading">
+          <h2 id="userInfoHeading">User Information</h2>
+          <p class="step-help">Enter your personal contact details associated with the plan.</p>
+          
+          <div style="margin-bottom: 12px;">
+            <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;" for="fullName">Full name</label>
+            <input class="step-input" id="fullName" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="120" required>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;" for="email">Registered email address</label>
+            <input class="step-input" id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;" for="country">Current country</label>
+            <select class="step-input" id="country" name="country" required>
+              <option value="">Select your country</option>
+              <option value="India (+91)">India (+91)</option>
+              <option value="United States (+1)">United States (+1)</option>
+              <option value="United Kingdom (+44)">United Kingdom (+44)</option>
+              <option value="Australia (+61)">Australia (+61)</option>
+              <option value="Canada (+1)">Canada (+1)</option>
+              <option value="Germany (+49)">Germany (+49)</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;" for="phone">Registered mobile number</label>
+            <input class="step-input" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" minlength="7" maxlength="25" placeholder="555 123 4567" required>
+          </div>
+        </section>
+
+        <!-- Step 2: Cloud Service Provider -->
+        <section class="step-panel" aria-labelledby="providerHeading" hidden>
+          <h2 id="providerHeading">Cloud Service Provider</h2>
+          <p class="step-help">Select the cloud provider associated with your service.</p>
+          <div class="provider-grid">
+            <label class="provider-card">
+              <input type="radio" name="cloudProvider" value="Amazon Web Services (AWS)" required>
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg" alt="AWS">
+              <span>Amazon Web Services (AWS)</span>
+            </label>
+            <label class="provider-card">
+              <input type="radio" name="cloudProvider" value="Microsoft Azure">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" alt="Azure">
+              <span>Microsoft Azure</span>
+            </label>
+            <label class="provider-card">
+              <input type="radio" name="cloudProvider" value="Google Cloud Platform (GCP)">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/googlecloud/googlecloud-original.svg" alt="GCP">
+              <span>Google Cloud Platform (GCP)</span>
+            </label>
+            <label class="provider-card">
+              <input type="radio" name="cloudProvider" value="Oracle Cloud">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/oracle/oracle-original.svg" alt="Oracle">
+              <span>Oracle Cloud</span>
+            </label>
+            <label class="provider-card">
+              <input type="radio" name="cloudProvider" value="IBM Cloud">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/ibm/ibm-original.svg" alt="IBM">
+              <span>IBM Cloud</span>
+            </label>
+            <label class="provider-card">
+              <input type="radio" name="cloudProvider" value="Alibaba Cloud">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/alibabacloud/alibabacloud-original.svg" alt="Alibaba">
+              <span>Alibaba Cloud</span>
+            </label>
+            <label class="provider-card">
+              <input type="radio" name="cloudProvider" value="DigitalOcean">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/digitalocean/digitalocean-original.svg" alt="DigitalOcean">
+              <span>DigitalOcean</span>
+            </label>
+            <label class="provider-card">
+              <input type="radio" name="cloudProvider" value="Linode (Akamai)">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linode/linode-original.svg" alt="Linode">
+              <span>Linode</span>
+            </label>
+            <label class="provider-card">
+              <input type="radio" name="cloudProvider" value="Vultr">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vultr/vultr-original.svg" alt="Vultr">
+              <span>Vultr</span>
+            </label>
+            <label class="provider-card">
+              <input type="radio" name="cloudProvider" value="Scaleway">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/scaleway/scaleway-original.svg" alt="Scaleway">
+              <span>Scaleway</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Step 3: Cancellation Type -->
+        <section class="step-panel" aria-labelledby="cancellationTypeHeading" hidden>
+          <h2 id="cancellationTypeHeading">Cancellation Type</h2>
+          <p class="step-help">Would you like to stop the cloud service completely or partially?</p>
+          <div class="provider-grid" style="grid-template-columns: 1fr;">
+            <label class="provider-card">
+              <input type="radio" name="cancellationType" value="full" required>
+              <span>Complete Cancellation (Stop the service completely)</span>
+            </label>
+            <label class="provider-card">
+              <input type="radio" name="cancellationType" value="partial">
+              <span>Partial Cancellation (Partially reduce storage)</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Step 4A: Full Cancellation Storage Details -->
+        <section class="step-panel" aria-labelledby="fullStorageHeading" data-conditional="full" hidden>
+          <h2 id="fullStorageHeading">Current Plan Storage</h2>
+          <p class="step-help">Enter your current total allocated storage before complete cancellation.</p>
+          
+          <div style="margin-bottom: 12px;">
+            <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;" for="fullCurrentStorageGb">Total allocated storage (GB)</label>
+            <input class="step-input" id="fullCurrentStorageGb" name="fullCurrentStorageGb" type="number" min="0.01" step="any" inputmode="decimal" placeholder="e.g. 100">
+          </div>
+        </section>
+
+        <!-- Step 4B: Partial Cancellation Storage Details -->
+        <section class="step-panel" aria-labelledby="storageAllocHeading" data-conditional="partial" hidden>
+          <h2 id="storageAllocHeading">Storage Allocation & Usage</h2>
+          <p class="step-help">Enter your plan's current allocation, required storage, and amount to cancel.</p>
+          
+          <div style="margin-bottom: 12px;">
+            <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;" for="currentStorageGb">Total allocated storage (GB)</label>
+            <input class="step-input" id="currentStorageGb" name="currentStorageGb" type="number" min="0.01" step="any" inputmode="decimal" placeholder="e.g. 100">
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;" for="currentNeededStorageGb">Currently used / required storage (GB)</label>
+            <input class="step-input" id="currentNeededStorageGb" name="currentNeededStorageGb" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 95">
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;" for="storageToCancelGb">Storage to discontinue (GB)</label>
+            <input class="step-input" id="storageToCancelGb" name="storageToCancelGb" type="number" min="0.01" step="any" inputmode="decimal" placeholder="e.g. 5">
+          </div>
+        </section>
+
+        <!-- Step 5: Cancellation Reasons (Multiple choice with conditional custom input) -->
+        <section class="step-panel" aria-labelledby="reasonHeading" hidden>
+          <h2 id="reasonHeading">Reason for Cancellation</h2>
+          <p class="step-help">Why are you discontinuing or cancelling your service? (Select all that apply)</p>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;">
+            <label class="provider-card"><input type="checkbox" name="reasonChoices" value="Too expensive"> Too expensive</label>
+            <label class="provider-card"><input type="checkbox" name="reasonChoices" value="Switching to another provider"> Switching to another provider</label>
+            <label class="provider-card"><input type="checkbox" name="reasonChoices" value="No longer need storage"> No longer need storage</label>
+            <label class="provider-card"><input type="checkbox" name="reasonChoices" value="Performance or latency issues"> Performance or latency issues</label>
+            <label class="provider-card"><input type="checkbox" name="reasonChoices" value="Missing advanced features"> Missing advanced features</label>
+            <label class="provider-card"><input type="checkbox" name="reasonChoices" value="Customer support unsatisfactory"> Customer support unsatisfactory</label>
+            <label class="provider-card"><input type="checkbox" id="customReasonToggle" name="reasonChoices" value="Custom"> Other / Custom reason</label>
+          </div>
+          <div id="customReasonWrapper" style="display: none;">
+            <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px;" for="customReasonText">Please specify your custom reason</label>
+            <textarea class="step-input" id="customReasonText" name="customReasonText" minlength="3" maxlength="1000" placeholder="Provide details..."></textarea>
+          </div>
+        </section>
+
+        <p id="wizardMessage" class="wizard-message" role="status" aria-live="polite"></p>
+        <div class="wizard-actions">
+          <button id="previousStep" class="action-button" type="button" hidden>Previous</button>
+          <button id="nextStep" class="action-button" type="submit">Next</button>
+        </div>
+      </form>
+      <a class="back-link" href="storage-choice.html">← Back to plan options</a>
+    </div>
+
+    <!-- Final Cancellation Bill and Confirmation -->
+    <section id="completion" class="completion" aria-live="polite" hidden>
+      <h2>Cancellation Summary Bill</h2>
+      <p>Your request has been successfully recorded. Review your billing and request details below.</p>
+      
+      <div id="billDetailsBox" class="bill-details-box">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div style="text-align: center;">
+        <span style="font-size: 11px; font-weight: 700; color: var(--theme-muted); display: block; text-transform: uppercase; letter-spacing: 0.1em;">Confirmation Token</span>
+        <output id="confirmationToken" class="token" aria-label="Six-digit cancellation confirmation token"></output>
+      </div>
+      
+      <div style="text-align: center; margin-top: 4px;">
+        <button id="copyToken" class="copy-button" type="button">Copy token</button>
+      </div>
+      <p id="copyStatus" class="copy-status" role="status" aria-live="polite"></p>
+
+      <div class="bill-actions">
+        <button id="printBillBtn" class="bill-btn" type="button">🖨️ Print Bill</button>
+        <button id="printHtmlBtn" class="bill-btn" type="button">📄 Print HTML Source</button>
+        <button id="emailBillBtn" class="bill-btn" type="button">✉️ Email Bill</button>
+      </div>
+
+      <p style="margin-top: 14px; text-align: center; font-size: 12px; color: var(--theme-muted);">This demo records a request only; it does not automatically cancel a subscription.</p>
+      <div style="text-align: center;">
+        <a class="back-link" href="storage-choice.html">Return to plan options</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('cancellationForm');
+    const allPanels = [...form.querySelectorAll('.step-panel')];
+    const previousButton = document.getElementById('previousStep');
+    const nextButton = document.getElementById('nextStep');
+    const message = document.getElementById('wizardMessage');
+    const progress = document.querySelector('[role="progressbar"]');
+    const stepLabel = document.getElementById('stepLabel');
+    const stepName = document.getElementById('stepName');
+    const progressFill = document.getElementById('progressFill');
+    const customToggle = document.getElementById('customReasonToggle');
+    const customWrapper = document.getElementById('customReasonWrapper');
+
+    const draftKey = 'cloudwiseCancellationDraft';
+    let cancellationRequestId = null;
+    const state = JSON.parse(sessionStorage.getItem(draftKey) || '{}');
+    let currentStep = 0;
+
+    customToggle.addEventListener('change', () => {
+      customWrapper.style.display = customToggle.checked ? 'block' : 'none';
+      if (!customToggle.checked) {
+        document.getElementById('customReasonText').value = '';
+      }
+    });
+
+    function getActivePanels() {
+      return allPanels.filter((panel) => {
+        if (panel.dataset.conditional === 'full') {
+          return state.cancellationType === 'full';
+        }
+        if (panel.dataset.conditional === 'partial') {
+          return state.cancellationType === 'partial';
+        }
+        return true;
+      });
+    }
+
+    function renderStep() {
+      const panels = getActivePanels();
+      if (currentStep >= panels.length) currentStep = panels.length - 1;
+      panels.forEach((panel, index) => { panel.hidden = index !== currentStep; });
+      
+      stepLabel.textContent = `Step ${currentStep + 1} of ${panels.length}`;
+      const currentPanel = panels[currentStep];
+      
+      if (currentPanel.querySelector('#fullName')) {
+        stepName.textContent = 'User information';
+      } else if (currentPanel.querySelector('[name="cloudProvider"]')) {
+        stepName.textContent = 'Cloud service provider';
+      } else if (currentPanel.querySelector('[name="cancellationType"]')) {
+        stepName.textContent = 'Cancellation type';
+      } else if (currentPanel.querySelector('#fullCurrentStorageGb')) {
+        stepName.textContent = 'Current plan storage';
+      } else if (currentPanel.querySelector('#currentStorageGb')) {
+        stepName.textContent = 'Storage allocation';
+      } else if (currentPanel.querySelector('[name="reasonChoices"]')) {
+        stepName.textContent = 'Cancellation reason';
+      }
+
+      progress.setAttribute('aria-valuemax', String(panels.length));
+      progress.setAttribute('aria-valuenow', String(currentStep + 1));
+      progressFill.style.width = `${((currentStep + 1) / panels.length) * 100}%`;
+      previousButton.hidden = currentStep === 0;
+      nextButton.textContent = currentStep === panels.length - 1 ? 'Submit cancellation request' : 'Next';
+      
+      const firstInput = currentPanel.querySelector('input, select, textarea');
+      if (firstInput) firstInput.focus();
+    }
+
+    // Restore state
+    Object.keys(state).forEach((name) => {
+      if (form.elements[name]) {
+        if (form.elements[name].type === 'radio') {
+          const radio = form.querySelector(`[name="${name}"][value="${state[name]}"]`);
+          if (radio) radio.checked = true;
+        } else if (name !== 'reasonChoices') {
+          form.elements[name].value = state[name];
+        }
+      }
+    });
+    if (state.reasonChoices && Array.isArray(state.reasonChoices)) {
+      state.reasonChoices.forEach(val => {
+        const cb = form.querySelector(`[name="reasonChoices"][value="${val}"]`);
+        if (cb) cb.checked = true;
+      });
+      if (customToggle.checked) {
+        customWrapper.style.display = 'block';
+      }
+    }
+
+    renderStep();
+
+    previousButton.addEventListener('click', () => {
+      if (currentStep > 0) currentStep -= 1;
+      message.textContent = '';
+      renderStep();
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      let panels = getActivePanels();
+      const currentPanel = panels[currentStep];
+      
+      const inputs = [...currentPanel.querySelectorAll('input, select, textarea')];
+      
+      for (let input of inputs) {
+        if (input.type === 'radio') {
+          const radioGroup = currentPanel.querySelectorAll(`[name="${input.name}"]`);
+          const checked = [...radioGroup].some(r => r.checked);
+          if (!checked) {
+            message.textContent = 'Please make a selection to proceed.';
+            return;
+          }
+          const selectedRadio = [...radioGroup].find(r => r.checked);
+          state[input.name] = selectedRadio.value;
+        } else if (input.type === 'checkbox') {
+          const checkboxes = currentPanel.querySelectorAll('[name="reasonChoices"]:checked');
+          if (checkboxes.length === 0) {
+            message.textContent = 'Please select at least one reason for cancellation.';
+            return;
+          }
+          state.reasonChoices = [...checkboxes].map(cb => cb.value);
+        } else {
+          if (input.type !== 'number' && input.tagName !== 'SELECT') input.value = input.value.trim();
+          if (!input.reportValidity()) return;
+          state[input.name] = input.value;
+        }
+      }
+
+      // Validations
+      if (currentPanel.querySelector('#phone') && !/^\+?[0-9\s().-]{7,25}$/.test(form.elements.phone.value)) {
+        message.textContent = 'Enter a valid phone number using digits and common separators.';
+        form.elements.phone.focus();
+        return;
+      }
+
+      if (currentPanel.querySelector('#fullCurrentStorageGb')) {
+        const fullCur = Number(form.elements.fullCurrentStorageGb.value);
+        if (fullCur <= 0) {
+          message.textContent = 'Enter a storage capacity greater than zero.';
+          form.elements.fullCurrentStorageGb.focus();
+          return;
+        }
+        state.currentStorageGb = fullCur;
+        state.storageToCancelGb = fullCur;
+        state.remainingCapacityAfterCancellationGb = 0;
+      }
+
+      if (currentPanel.querySelector('#currentStorageGb')) {
+        const cur = Number(form.elements.currentStorageGb.value);
+        const needed = Number(form.elements.currentNeededStorageGb.value);
+        const toCancel = Number(form.elements.storageToCancelGb.value);
+
+        if (cur <= 0) {
+          message.textContent = 'Enter a current plan capacity greater than zero.';
+          form.elements.currentStorageGb.focus();
+          return;
+        }
+        if (needed > cur) {
+          message.textContent = 'Currently used storage cannot exceed your total allocated storage.';
+          form.elements.currentNeededStorageGb.focus();
+          return;
+        }
+        const maximumCancellation = cur - needed;
+        if (toCancel <= 0 || toCancel > maximumCancellation) {
+          message.textContent = `Enter an amount greater than zero and no more than ${maximumCancellation} GB, so your current usage remains covered.`;
+          form.elements.storageToCancelGb.focus();
+          return;
+        }
+        state.remainingCapacityAfterCancellationGb = cur - toCancel;
+      }
+
+      if (currentPanel.querySelector('[name="reasonChoices"]')) {
+        if (customToggle.checked && (!state.customReasonText || state.customReasonText.trim().length < 3)) {
+          message.textContent = 'Please provide details for your custom reason.';
+          document.getElementById('customReasonText').focus();
+          return;
+        }
+        let reasonsList = [...state.reasonChoices];
+        if (customToggle.checked && state.customReasonText) {
+          reasonsList = reasonsList.filter(r => r !== 'Custom');
+          reasonsList.push(`Custom: ${state.customReasonText}`);
+        }
+        state.reason = reasonsList.join(', ');
+      }
+
+      sessionStorage.setItem(draftKey, JSON.stringify(state));
+      message.textContent = '';
+
+      panels = getActivePanels();
+      if (currentStep < panels.length - 1) {
+        currentStep += 1;
+        renderStep();
+        return;
+      }
+
+      // Final completion UI setup (Frontend-only simulation)
+      nextButton.disabled = true;
+      nextButton.textContent = 'Submitting…';
+
+      try {
+        const response=await fetch('/api/subscriptions/cancellation-requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...state,currentNeededStorageGb:state.cancellationType==='full'?0:Number(state.currentNeededStorageGb)})});
+        const result=await response.json();if(!response.ok||!result.ok)throw Error(result.message||'Request failed');
+        const mockToken=result.token;
+        cancellationRequestId=result.requestId;
+        const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        sessionStorage.removeItem(draftKey);
+        document.getElementById('confirmationToken').textContent = mockToken;
+        
+        const billBox = document.getElementById('billDetailsBox');
+        billBox.innerHTML = `
+          <div class="bill-row"><span class="bill-label">Full Name</span><span>${esc(state.fullName || 'N/A')}</span></div>
+          <div class="bill-row"><span class="bill-label">Email</span><span>${esc(state.email || 'N/A')}</span></div>
+          <div class="bill-row"><span class="bill-label">Country</span><span>${esc(state.country || 'N/A')}</span></div>
+          <div class="bill-row"><span class="bill-label">Mobile Number</span><span>${esc(state.phone || 'N/A')}</span></div>
+          <div class="bill-row"><span class="bill-label">Cloud Provider</span><span>${esc(state.cloudProvider || 'N/A')}</span></div>
+          <div class="bill-row"><span class="bill-label">Cancellation Type</span><span>${state.cancellationType === 'full' ? 'Complete Cancellation' : 'Partial Cancellation'}</span></div>
+          <div class="bill-row"><span class="bill-label">Total Allocated Storage</span><span>${state.currentStorageGb || 0} GB</span></div>
+          ${state.cancellationType === 'partial' ? `
+            <div class="bill-row"><span class="bill-label">Currently Used Storage</span><span>${state.currentNeededStorageGb || 0} GB</span></div>
+            <div class="bill-row"><span class="bill-label">Storage Discontinued</span><span><strong>${state.storageToCancelGb || 0} GB</strong></span></div>
+            <div class="bill-row"><span class="bill-label">Remaining Capacity</span><span>${state.remainingCapacityAfterCancellationGb || 0} GB</span></div>
+          ` : `
+            <div class="bill-row"><span class="bill-label">Storage Discontinued</span><span><strong>${state.storageToCancelGb || state.currentStorageGb || 0} GB (Complete)</strong></span></div>
+          `}
+          <div class="bill-row"><span class="bill-label">Cancellation Reasons</span><span>${esc(state.reason || 'N/A')}</span></div>
+          <div class="bill-row"><span class="bill-label">Confirmation Token</span><span>${mockToken}</span></div>
+          <div class="bill-row"><span class="bill-label">Request Date & Time</span><span>${new Date().toLocaleString()}</span></div>
+        `;
+
+        document.getElementById('requestFlow').hidden = true;
+        document.getElementById('completion').hidden = false;
+        document.getElementById('copyToken').focus();
+      } catch(error){message.textContent=error.message;nextButton.disabled=false;nextButton.textContent="Submit request";}
+    });
+
+    document.getElementById('copyToken').addEventListener('click', async () => {
+      const token = document.getElementById('confirmationToken').textContent;
+      const status = document.getElementById('copyStatus');
+      try {
+        await navigator.clipboard.writeText(token);
+        status.textContent = 'Confirmation token copied.';
+      } catch (error) {
+        status.textContent = 'Select and copy the token manually.';
+      }
+    });
+
+    document.getElementById('printBillBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('printHtmlBtn').addEventListener('click', () => {
+      const htmlContent = document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cancellation-bill.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('emailBillBtn').addEventListener('click', () => {
+      sendRequestBill(document.getElementById('emailBillBtn'), document.getElementById('copyStatus'), 'cancellation', cancellationRequestId, document.getElementById('confirmationToken').textContent);
+    });
+  </script>
+  <script src="user-profile.js"></script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="request-bill-email.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

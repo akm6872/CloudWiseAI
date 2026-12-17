@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Admin Login</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body.auth-page {
+      display: grid;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 0 16px;
+      place-items: center;
+      color: #f1fbf8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .top-bar { position: fixed; top: 18px; right: max(24px, calc((100vw - 1180px) / 2)) !important; left: auto; z-index: 10; display: flex; width: auto; align-items: center; gap: 10px; }
+    html[data-theme] body.auth-page .top-bar .theme-toggle,
+    html[data-theme] body.auth-page .top-bar .language-trigger {
+      width: auto !important;
+      min-height: 40px;
+      padding: 0 13px !important;
+      border: 1px solid rgba(184, 232, 220, .2) !important;
+      border-radius: 12px !important;
+      color: #f1fbf8 !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+      backdrop-filter: blur(16px);
+      font: inherit;
+      font-size: 12px !important;
+      transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+    }
+    html[data-theme] body.auth-page .top-bar .language-trigger { background: rgba(7, 19, 31, .72) !important; }
+    html[data-theme='light'] body.auth-page .top-bar .language-trigger {
+      border-color: var(--theme-border) !important;
+      background: var(--theme-card) !important;
+      color: var(--theme-text) !important;
+    }
+    html[data-theme] body.auth-page .top-bar .theme-toggle {
+      border-color: var(--theme-toggle-border) !important;
+      background: var(--theme-toggle-bg) !important;
+      color: var(--theme-toggle-text) !important;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    html[data-theme] body.auth-page .top-bar .theme-toggle:hover,
+    html[data-theme] body.auth-page .top-bar .language-trigger:hover { border-color: var(--theme-action-bg) !important; }
+    html[data-theme] body.auth-page .top-bar .language-globe { color: var(--theme-action-bg); }
+    .admin-login-card {
+      width: min(356px, 100%);
+      min-height: 640px;
+      padding: 40px 35px 30px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(184, 232, 220, .16);
+      border-radius: 16px;
+      background: rgba(3, 16, 28, .85);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, .3);
+    }
+    .admin-card-eyebrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 22px; }
+    .admin-login-card .tag { align-self: flex-start; margin: 0; background: transparent; color: #5eead4 !important; font-size: 10px; font-weight: 750; letter-spacing: .15em; white-space: nowrap; }
+    .admin-login-card .back-link { display: inline-block; color: #35d39a; font-size: 10px; text-decoration: none; white-space: nowrap; }
+    .admin-login-card .back-link:hover { text-decoration: underline; }
+    .admin-login-card h1 { margin: 0 0 9px; color: #f1fbf8; font-size: 22px; font-weight: 680; letter-spacing: -.035em; }
+    .admin-login-card .intro { margin: 0 0 21px !important; color: #a7bdc0 !important; font-size: 12px; line-height: 1.55; }
+    .admin-login-card form { display: flex; flex: 1; flex-direction: column; }
+    .admin-login-card label:not(.password-option, .remember-row) { display: block; margin: 0 0 7px; color: #8fa5ad; font-size: 10px; }
+    .admin-login-card input:not([type="checkbox"]),
+    .admin-login-card select {
+      width: 100%;
+      min-height: 40px;
+      margin: 0 0 14px;
+      padding: 0 11px;
+      border: 1px solid rgba(184, 232, 220, .16) !important;
+      border-radius: 9px !important;
+      background: rgba(3, 16, 28, .72) !important;
+      color: #f1fbf8 !important;
+      font: inherit;
+      font-size: 11px;
+    }
+    .admin-login-card input:focus,
+    .admin-login-card select:focus { border-color: #20c997 !important; outline: 0; box-shadow: 0 0 0 3px rgba(32, 201, 151, .13); }
+    .admin-profile {
+      display: grid;
+      gap: 9px;
+      margin: -4px 0 17px;
+      padding: 11px 10px;
+      border: 1px solid rgba(184, 232, 220, .12);
+      border-radius: 7px;
+      background: rgba(15, 24, 39, .66);
+    }
+    .admin-profile-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; font-size: 10px; overflow-wrap: anywhere; }
+    .admin-profile-row strong { color: #f1fbf8; }
+    .admin-profile-row span { color: #95a8b4; }
+    .admin-login-card .auth-message { min-height: 0; margin: -2px 0 13px !important; color: #91a8b0 !important; font-size: 10px; line-height: 1.5; }
+    .password-options { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -4px 0 17px; }
+    .password-option { display: flex; align-items: center; gap: 6px; margin: 0; color: #9aabb7; font-size: 10px; cursor: pointer; }
+    .remember-row { display: flex; align-items: center; gap: 6px; margin: 0 0 17px; color: #9aabb7; font-size: 10px; cursor: pointer; }
+    .admin-login-card input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: #20c997; }
+    .forgot-link { padding: 0; border: 0; background: transparent; color: #20c997; font: inherit; font-size: 10px; cursor: pointer; }
+    .forgot-link:hover { text-decoration: underline; }
+    .password-option input,
+    .remember-row input { flex: 0 0 auto; }
+    .admin-login-card button[type="submit"] {
+      width: 100%;
+      min-height: 39px;
+      margin-top: auto;
+      border: 0;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #20c997, #10b889);
+      color: #06271f;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(13, 138, 106, .18);
+      transition: filter .18s ease, transform .18s ease;
+    }
+    .admin-login-card button[type="submit"]:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .admin-login-card button[type="submit"]:disabled { cursor: not-allowed; opacity: .55; }
+    .admin-login-card .message { min-height: 30px; margin: 10px 0 0; color: #e28b83 !important; font-size: 10px; line-height: 1.5; }
+    .admin-login-card .message.success { color: #5eead4 !important; }
+    .new-admin-toggle-row { display: flex; justify-content: flex-end; margin: -6px 0 12px; }
+    .admin-disclaimer {
+      margin: -2px 0 14px !important;
+      padding: 9px 10px;
+      border: 1px solid rgba(94, 234, 212, .25);
+      border-radius: 7px;
+      background: rgba(15, 24, 39, .66);
+      color: #a7bdc0 !important;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    .phone-row { display: grid; grid-template-columns: minmax(110px, 0.9fr) 1.1fr; gap: 8px; margin-bottom: 14px; }
+    .phone-row input, .phone-row select { margin-bottom: 0; }
+    html[data-theme='light'] body.auth-page .admin-login-card { background: rgba(255, 255, 255, .9); border-color: rgba(24, 70, 73, .15); }
+    html[data-theme='light'] body.auth-page .admin-login-card .tag { background: transparent !important; color: #087f5b !important; }
+    html[data-theme='light'] body.auth-page .admin-login-card .back-link { color: #087f5b !important; }
+    html[data-theme='light'] body.auth-page .admin-login-card h1,
+    html[data-theme='light'] body.auth-page .admin-login-card .admin-profile-row strong { color: #173137; }
+    html[data-theme='light'] body.auth-page .admin-login-card .intro { color: #587078 !important; }
+    html[data-theme='light'] body.auth-page .admin-login-card label:not(.password-option, .remember-row),
+    html[data-theme='light'] body.auth-page .admin-login-card .auth-message,
+    html[data-theme='light'] body.auth-page .admin-login-card .password-option,
+    html[data-theme='light'] body.auth-page .admin-login-card .remember-row { color: #587078 !important; }
+    html[data-theme='light'] body.auth-page .admin-login-card input:not([type="checkbox"]) {
+      border-color: rgba(24, 70, 73, .2) !important;
+      background: rgba(255, 255, 255, .8) !important;
+      color: #173137 !important;
+    }
+    html[data-theme='light'] body.auth-page .admin-login-card select {
+      border-color: rgba(24, 70, 73, .2) !important;
+      background: rgba(255, 255, 255, .8) !important;
+      color: #173137 !important;
+    }
+    html[data-theme='light'] body.auth-page .admin-login-card .admin-profile,
+    html[data-theme='light'] body.auth-page .admin-login-card .admin-disclaimer { border-color: rgba(24, 70, 73, .13); background: rgba(255, 255, 255, .38); color: #587078 !important; }
+    html[data-theme='light'] body.auth-page .admin-login-card .admin-profile-row span { color: #587078; }
+    [hidden] { display: none !important; }
+  </style>
+<link rel="stylesheet" href="languages.css">
+</head>
+<body class="auth-page" data-role="admin">
+  <div class="top-bar"><button class="theme-toggle" type="button">☀️ Light mode</button></div>
+  <main class="card admin-login-card">
+    <div class="admin-card-eyebrow">
+      <a class="back-link" href="login.html">&lt; Choose account type</a>
+      <span class="tag">CLOUDWISE AI • ADMIN</span>
+    </div>
+    <h1>Admin login</h1>
+    <p class="intro">Sign in to manage workspace settings and cloud configuration.</p>
+    <div class="new-admin-toggle-row">
+      <button class="forgot-link" id="toggleNewAdmin" type="button">Create new admin</button>
+    </div>
+    
+    <form id="roleLoginForm">
+      <input type="hidden" name="role" value="admin">
+      
+      <div id="existingAdminFields">
+        <label for="adminSelect">Choose main admin</label>
+        <select id="adminSelect" required>
+          <option value="admin-1">Main Admin - 1 (Arya)</option>
+          <option value="admin-2">Main Admin - 2 (Aditya)</option>
+          <option value="admin-3" selected>Main Admin - 3 (Abhijeet)</option>
+          <option value="admin-4">Main Admin - 4 (Dixa)</option>
+        </select>
+        
+        <div class="admin-profile" aria-live="polite">
+          <div class="admin-profile-row"><strong>Name</strong><span id="selectedAdminName">Abhijeet Shinde</span></div>
+          <div class="admin-profile-row"><strong>Email</strong><span id="selectedAdminEmail">shindeabhijeetmukund2023@gmail.com</span></div>
+        </div>
+        
+        <label for="adminEmail">Email address</label>
+        <input id="adminEmail" type="email" value="shindeabhijeetmukund2023@gmail.com" readonly autocomplete="username" aria-label="Selected admin email">
+        
+        <section id="adminAuthFields">
+          <p id="authInstructions" class="auth-message">Enter your assigned secure admin password.</p>
+          <label for="adminPassword" id="passwordLabel">Password</label>
+          <input id="adminPassword" type="password" autocomplete="current-password" minlength="6" maxlength="256" required>
+          
+          <div class="password-options">
+            <label class="password-option" for="showAdminPassword"><input id="showAdminPassword" type="checkbox"> Show password</label>
+            <button class="forgot-link" id="forgotPassword" type="button">Forgot password?</button>
+          </div>
+          
+          <label class="remember-row" for="rememberAdmin"><input id="rememberAdmin" type="checkbox"> Remember me</label>
+          <button id="adminSubmit" type="submit">Continue as Admin</button>
+        </section>
+      </div>
+
+      <section id="newAdminFields" hidden>
+        <p class="admin-disclaimer"><strong>Disclaimer:</strong> After verification of the 4 main admins, you will be granted admin access.</p>
+
+        <label for="newAdminName">Full name</label>
+        <input id="newAdminName" type="text" placeholder="Enter your full name" autocomplete="name">
+
+        <label for="newAdminEmail">Email address</label>
+        <input id="newAdminEmail" type="email" placeholder="Enter your email address" autocomplete="email">
+
+        <label for="newAdminEmailId">Email ID</label>
+        <input id="newAdminEmailId" type="text" placeholder="Enter your email ID">
+
+        <label for="newAdminCountry">Current country and phone number</label>
+        <div class="phone-row">
+          <select id="newAdminCountry" aria-label="Current country">
+            <option value="+91" data-country="India" selected>India (+91)</option>
+            <option value="+1" data-country="United States">United States (+1)</option>
+            <option value="+44" data-country="United Kingdom">United Kingdom (+44)</option>
+            <option value="+61" data-country="Australia">Australia (+61)</option>
+            <option value="+971" data-country="United Arab Emirates">United Arab Emirates (+971)</option>
+            <option value="+65" data-country="Singapore">Singapore (+65)</option>
+            <option value="+81" data-country="Japan">Japan (+81)</option>
+            <option value="+49" data-country="Germany">Germany (+49)</option>
+            <option value="+33" data-country="France">France (+33)</option>
+            <option value="+1" data-country="Canada">Canada (+1)</option>
+          </select>
+          <input id="newAdminPhone" type="tel" placeholder="Phone number" autocomplete="tel-national" inputmode="tel">
+        </div>
+
+        <label for="newAdminPassword">Password</label>
+        <input id="newAdminPassword" type="password" autocomplete="new-password" minlength="6" maxlength="256" placeholder="Create password">
+
+        <div class="password-options">
+          <label class="password-option" for="showNewAdminPassword"><input id="showNewAdminPassword" type="checkbox"> Show password</label>
+        </div>
+
+        <button id="createNewAdminSubmit" type="submit">Request Admin Access</button>
+      </section>
+      
+      <p id="roleMessage" class="message" role="alert" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      // Main admin credentials dictionary
+      window.mainAdmins = {
+        'admin-1': { name: 'Arya Kawale', email: 'arya.kawale01@gmail.com' },
+        'admin-2': { name: 'Aditya Metkar', email: 'Adityakmetkar44@gmail.com' },
+        'admin-3': { name: 'Abhijeet Shinde', email: 'shindeabhijeetmukund2023@gmail.com' },
+        'admin-4': { name: 'Dixa Kumari Singh', email: 'dixakumarisingh059@gmail.com' }
+      };
+      window.adminProfiles = window.mainAdmins;
+
+      const adminSelect = document.getElementById('adminSelect');
+      const selectedAdminName = document.getElementById('selectedAdminName');
+      const selectedAdminEmail = document.getElementById('selectedAdminEmail');
+      const adminEmailInput = document.getElementById('adminEmail');
+      const adminPasswordInput = document.getElementById('adminPassword');
+      const roleMessage = document.getElementById('roleMessage');
+
+      const toggleNewAdminBtn = document.getElementById('toggleNewAdmin');
+      const existingAdminFields = document.getElementById('existingAdminFields');
+      const newAdminFields = document.getElementById('newAdminFields');
+
+      const newAdminName = document.getElementById('newAdminName');
+      const newAdminEmail = document.getElementById('newAdminEmail');
+      const newAdminEmailId = document.getElementById('newAdminEmailId');
+      const newAdminCountry = document.getElementById('newAdminCountry');
+      const newAdminPhone = document.getElementById('newAdminPhone');
+      const newAdminPassword = document.getElementById('newAdminPassword');
+      const showNewAdminPassword = document.getElementById('showNewAdminPassword');
+      const forgotPasswordBtn = document.getElementById('forgotPassword');
+
+      let isNewAdminMode = false;
+
+      function setStatusMessage(text, isSuccess = false) {
+        if (!roleMessage) return;
+        roleMessage.classList.toggle('success', Boolean(isSuccess));
+        roleMessage.textContent = text;
+      }
+
+      function syncNewAdminMode() {
+        existingAdminFields.hidden = isNewAdminMode;
+        newAdminFields.hidden = !isNewAdminMode;
+        toggleNewAdminBtn.textContent = isNewAdminMode ? 'Back to main admin login' : 'Create new admin';
+
+        adminSelect.required = !isNewAdminMode;
+        adminPasswordInput.required = !isNewAdminMode;
+
+        newAdminName.required = isNewAdminMode;
+        newAdminEmail.required = isNewAdminMode;
+        newAdminEmailId.required = isNewAdminMode;
+        newAdminCountry.required = isNewAdminMode;
+        newAdminPhone.required = isNewAdminMode;
+        newAdminPassword.required = isNewAdminMode;
+
+        setStatusMessage('');
+      }
+
+      syncNewAdminMode();
+
+      if (toggleNewAdminBtn) {
+        toggleNewAdminBtn.addEventListener('click', () => {
+          isNewAdminMode = !isNewAdminMode;
+          syncNewAdminMode();
+        });
+      }
+
+      if (adminSelect) {
+        adminSelect.addEventListener('change', (e) => {
+          const profile = window.mainAdmins[e.target.value];
+          if (profile) {
+            selectedAdminName.textContent = profile.name;
+            selectedAdminEmail.textContent = profile.email;
+            adminEmailInput.value = profile.email;
+          }
+        });
+      }
+
+      if (forgotPasswordBtn) {
+        forgotPasswordBtn.addEventListener('click', () => {
+          const profile = window.mainAdmins[adminSelect.value];
+          setStatusMessage(
+            profile
+              ? `Contact one of the 4 main admins (${profile.name} - ${profile.email}) to reset your admin password.`
+              : 'Contact one of the 4 main admins to reset your admin password.',
+            true
+          );
+        });
+      }
+
+      const showPasswordCheckbox = document.getElementById('showAdminPassword');
+      if (showPasswordCheckbox && adminPasswordInput) {
+        showPasswordCheckbox.addEventListener('change', (e) => {
+          adminPasswordInput.type = e.target.checked ? 'text' : 'password';
+        });
+      }
+
+      if (showNewAdminPassword && newAdminPassword) {
+        showNewAdminPassword.addEventListener('change', (e) => {
+          newAdminPassword.type = e.target.checked ? 'text' : 'password';
+        });
+      }
+
+      document.getElementById('roleLoginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        if (isNewAdminMode) {
+          const name = newAdminName.value.trim();
+          const email = newAdminEmail.value.trim();
+          const emailId = newAdminEmailId.value.trim();
+          const countryCode = newAdminCountry.value;
+          const country = newAdminCountry.selectedOptions[0] ? newAdminCountry.selectedOptions[0].dataset.country : '';
+          const phone = newAdminPhone.value.trim();
+          const password = newAdminPassword.value.trim();
+
+          if (!name || !email || !emailId || !country || !phone || !password) {
+            setStatusMessage('Please fill in all mandatory fields: name, email, email ID, current country, phone number, and password.', false);
+            return;
+          }
+
+          try {
+            const r=await fetch('/api/user-auth/admin-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,emailId,country,countryCode,phone,password})});
+            const d=await r.json(); if(!r.ok) throw new Error(d.message); setStatusMessage('Request submitted for main admin verification.',true);
+          } catch(err){setStatusMessage(err.message);}
+          return;
+        }
+
+        const selectedId = adminSelect.value;
+        const enteredPassword = adminPasswordInput.value.trim();
+        const profile = window.mainAdmins[selectedId];
+
+        try {
+          const base='/api/admin/accounts/'+selectedId+'/';
+          const status=await fetch(base+'status'); const state=await status.json();
+          if(!status.ok) throw new Error(state.message);
+          const action=state.enrolled?'login':'setup';
+          if(action==='setup' && !confirm('First sign-in: set this password for the selected admin? Use at least 12 characters.')) return;
+          const r=await fetch(base+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:enteredPassword,confirmation:enteredPassword})});
+          const d=await r.json(); if(!r.ok) throw new Error(d.message);
+          location.href='admin-dashboard.html';
+        } catch(err){setStatusMessage(err.message);}
+
+      });
+    })();
+  </script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

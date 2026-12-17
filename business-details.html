@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Business availability</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f0f4f8; color: var(--theme-text); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 24px; }
+    .top-bar { position: absolute; top: 20px; right: 20px; }
+    .business-card { width: min(620px, 100%); padding: 32px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-card); box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+    .tag { display: inline-block; margin-bottom: 14px; color: #087f5b; font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+    h1 { margin-bottom: 8px; font-size: 22px; }
+    .intro, .platform-summary { color: var(--theme-muted); font-size: 13px; line-height: 1.5; }
+    .intro { margin-bottom: 18px; }
+    .platform-summary { margin-bottom: 22px; padding: 12px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-control); }
+    .platform-summary strong { color: var(--theme-text); }
+    .progress-label { display: flex; justify-content: space-between; margin-bottom: 7px; color: var(--theme-muted); font-size: 11px; }
+    .progress-track { height: 6px; margin-bottom: 20px; overflow: hidden; border-radius: 99px; background: var(--theme-line); }
+    .progress-fill { width: 16.67%; height: 100%; border-radius: inherit; background: #0d8a6a; transition: width .2s ease; }
+    .step-panel h2 { margin-bottom: 6px; font-size: 16px; }
+    .step-help { margin-bottom: 14px; color: var(--theme-muted); font-size: 12px; line-height: 1.5; }
+    .step-panel[hidden] { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .step-input { width: 100%; min-height: 44px; padding: 11px 12px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-control); color: var(--theme-text); font: inherit; font-size: 14px; }
+    .step-input:focus-visible, .day-choice input:focus-visible, .wizard-button:focus-visible { outline: 2px solid #20c997; outline-offset: 2px; }
+    textarea.step-input { min-height: 100px; resize: vertical; }
+    .custom-days-wrap { margin-top: 14px; }
+    .days-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .day-choice { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px; border: 1px solid var(--theme-border); border-radius: 7px; background: var(--theme-control); color: var(--theme-text); font-size: 12px; cursor: pointer; }
+    .day-choice:has(input:checked) { border-color: #0d8a6a; background: var(--theme-line); }
+    .day-choice input { accent-color: #0d8a6a; }
+    .wizard-message { min-height: 18px; margin-top: 10px; color: #e07a5f; font-size: 12px; }
+    .wizard-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+    .wizard-button { min-width: 112px; padding: 11px 16px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-control); color: var(--theme-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .wizard-button[type="submit"] { margin-left: auto; border: 0; background: linear-gradient(135deg, #20c997, #0d8a6a); color: #fff; }
+    .wizard-button:hover { filter: brightness(1.08); }
+    @media (max-width: 520px) {
+      .business-card { padding: 26px 20px; }
+      .days-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body class="auth-page">
+  <details class="profile-menu" data-user-profile>
+    <summary data-profile-name>CloudWise user</summary>
+    <div class="profile-details">
+      <div class="profile-detail"><span class="profile-detail-label">Email</span><span class="profile-detail-value" data-profile-email>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Phone</span><span class="profile-detail-value" data-profile-phone>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Current country</span><span class="profile-detail-value" data-profile-country>Not provided</span></div>
+    </div>
+  </details>
+  <div class="top-bar"><button class="theme-toggle" type="button">☀️ Light mode</button></div>
+  <main class="business-card">
+    <span class="tag">CLOUDWISE AI</span>
+    <h1>Tell us about your business</h1>
+    <p class="intro">Add your operating hours and contact details. We’ll ask one question at a time.</p>
+    <section class="platform-summary" aria-label="Selected platform">
+      <div><strong id="platformName">Your platform</strong></div>
+      <div id="platformCategory"></div>
+      <div id="platformDescription"></div>
+      <div id="platformMonthlyCost"></div>
+      <div id="platformHostingProvider"></div>
+    </section>
+    <div class="progress-label">
+      <span id="stepLabel">Step 1 of 6</span>
+      <span id="stepName">Company name</span>
+    </div>
+    <div class="progress-track" role="progressbar" aria-label="Business details progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <form id="businessDetailsForm" novalidate>
+      <section class="step-panel" data-step="0" aria-labelledby="companyHeading">
+        <h2 id="companyHeading">What is your company name?</h2>
+        <p class="step-help">Enter the name of your business or organization. This is separate from the selected platform name.</p>
+        <label class="sr-only" for="businessCompanyName">Company name</label>
+        <input class="step-input" id="businessCompanyName" name="businessCompanyName" type="text" autocomplete="organization" maxlength="120" placeholder="Enter your company name" required>
+      </section>
+      <section class="step-panel" data-step="1" aria-labelledby="daysHeading" hidden>
+        <h2 id="daysHeading">Which days are you open?</h2>
+        <p class="step-help">Choose a preset schedule or set a custom weekly pattern.</p>
+        <label class="sr-only" for="openDayPreset">Open days preset</label>
+        <select class="step-input" id="openDayPreset" name="openDayPreset">
+          <option value="6">6 days a week (Monday to Saturday)</option>
+          <option value="5">5 days a week (Monday to Friday)</option>
+          <option value="7">7 days a week (Monday to Sunday)</option>
+          <option value="custom">Custom schedule</option>
+        </select>
+        <div id="customDaysWrap" class="custom-days-wrap" hidden>
+          <div class="days-grid">
+            <label class="day-choice"><input type="checkbox" name="openDay" value="Monday"> Monday</label>
+            <label class="day-choice"><input type="checkbox" name="openDay" value="Tuesday"> Tuesday</label>
+            <label class="day-choice"><input type="checkbox" name="openDay" value="Wednesday"> Wednesday</label>
+            <label class="day-choice"><input type="checkbox" name="openDay" value="Thursday"> Thursday</label>
+            <label class="day-choice"><input type="checkbox" name="openDay" value="Friday"> Friday</label>
+            <label class="day-choice"><input type="checkbox" name="openDay" value="Saturday"> Saturday</label>
+            <label class="day-choice"><input type="checkbox" name="openDay" value="Sunday"> Sunday</label>
+          </div>
+        </div>
+      </section>
+      <section class="step-panel" data-step="2" aria-labelledby="openingHeading" hidden>
+        <h2 id="openingHeading">What time do you open?</h2>
+        <p class="step-help">Choose your usual local opening time.</p>
+        <label class="sr-only" for="openingTime">Opening time</label>
+        <input class="step-input" id="openingTime" name="openingTime" type="time" required>
+      </section>
+      <section class="step-panel" data-step="3" aria-labelledby="closingHeading" hidden>
+        <h2 id="closingHeading">What time do you close?</h2>
+        <p class="step-help">Choose your usual local closing time.</p>
+        <label class="sr-only" for="closingTime">Closing time</label>
+        <input class="step-input" id="closingTime" name="closingTime" type="time" required>
+      </section>
+      <section class="step-panel" data-step="4" aria-labelledby="phoneHeading" hidden>
+        <h2 id="phoneHeading">What phone number can customers use?</h2>
+        <p class="step-help">Enter a business contact number, including the country code if needed.</p>
+        <label class="sr-only" for="businessPhone">Business contact phone number</label>
+        <input class="step-input" id="businessPhone" name="businessPhone" type="tel" autocomplete="tel" inputmode="tel" minlength="7" maxlength="25" placeholder="+1 555 123 4567" required>
+      </section>
+      <section class="step-panel" data-step="5" aria-labelledby="addressHeading" hidden>
+        <h2 id="addressHeading">What is your business address?</h2>
+        <p class="step-help">Enter the address customers or service providers should use.</p>
+        <label class="sr-only" for="businessAddress">Business address</label>
+        <textarea class="step-input" id="businessAddress" name="businessAddress" autocomplete="street-address" maxlength="300" placeholder="Street, city, region, postal code, country" required></textarea>
+      </section>
+      <p id="wizardMessage" class="wizard-message" role="status" aria-live="polite"></p>
+      <div class="wizard-actions">
+        <button id="previousStep" class="wizard-button" type="button" hidden>Previous</button>
+        <button id="nextStep" class="wizard-button" type="submit">Next</button>
+      </div>
+    </form>
+  </main>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const hostedPlatform = JSON.parse(sessionStorage.getItem('cloudwise-hosted-platform') || 'null');
+    if (!hostedPlatform) {
+      window.location.replace(`hosted-platform.html?${params.toString()}`);
+    } else {
+      document.getElementById('platformName').textContent = hostedPlatform.name;
+      document.getElementById('platformCategory').textContent = hostedPlatform.category || hostedPlatform.categories[0];
+      document.getElementById('platformDescription').textContent = hostedPlatform.description || '';
+      const estimatedMonthly = Number(hostedPlatform.estimatedMonthlyCost || 0);
+      document.getElementById('platformMonthlyCost').textContent = estimatedMonthly > 0
+        ? `Estimated monthly hosting cost: $${estimatedMonthly.toLocaleString()}/mo`
+        : 'Estimated monthly hosting cost: not set';
+      const hostingProvider = hostedPlatform.hostingProvider;
+      document.getElementById('platformHostingProvider').textContent = hostingProvider
+        ? `Selected hosting provider: ${hostingProvider.name} (${hostingProvider.market})`
+        : '';
+
+      const form = document.getElementById('businessDetailsForm');
+      const panels = [...form.querySelectorAll('.step-panel')];
+      const previousButton = document.getElementById('previousStep');
+      const nextButton = document.getElementById('nextStep');
+      const message = document.getElementById('wizardMessage');
+      const progress = document.querySelector('[role="progressbar"]');
+      const stepLabel = document.getElementById('stepLabel');
+      const stepName = document.getElementById('stepName');
+      const progressFill = document.getElementById('progressFill');
+      const openDayPreset = document.getElementById('openDayPreset');
+      const customDaysWrap = document.getElementById('customDaysWrap');
+      const stepNames = ['Company name', 'Days open', 'Opening time', 'Closing time', 'Phone number', 'Business address'];
+      const state = JSON.parse(sessionStorage.getItem('cloudwise-hosted-business-details') || '{}');
+      const presetDays = {
+        '5': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        '6': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        '7': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+      };
+      let currentStep = 0;
+
+      function syncCustomDaysVisibility() {
+        const isCustom = openDayPreset.value === 'custom';
+        customDaysWrap.hidden = !isCustom;
+      }
+
+      function restoreFields() {
+        const savedDays = Array.isArray(state.openDays) ? state.openDays : [];
+        savedDays.forEach((day) => {
+          const checkbox = form.querySelector(`input[name="openDay"][value="${day}"]`);
+          if (checkbox) checkbox.checked = true;
+        });
+        const matchedPreset = Object.entries(presetDays).find(([, days]) => days.length === savedDays.length && days.every((day) => savedDays.includes(day)));
+        if (matchedPreset) {
+          openDayPreset.value = matchedPreset[0];
+        } else if (savedDays.length) {
+          openDayPreset.value = 'custom';
+        } else {
+          openDayPreset.value = '6';
+          state.openDays = presetDays['6'];
+          presetDays['6'].forEach((day) => {
+            const checkbox = form.querySelector(`input[name="openDay"][value="${day}"]`);
+            if (checkbox) checkbox.checked = true;
+          });
+        }
+        syncCustomDaysVisibility();
+        ['businessCompanyName', 'openingTime', 'closingTime', 'businessPhone', 'businessAddress'].forEach((name) => {
+          if (typeof state[name] === 'string' || typeof state[name] === 'number') form.elements[name].value = String(state[name]);
+        });
+      }
+
+      function renderStep() {
+        panels.forEach((panel, index) => {
+          panel.hidden = index !== currentStep;
+        });
+        stepLabel.textContent = `Step ${currentStep + 1} of ${panels.length}`;
+        stepName.textContent = stepNames[currentStep];
+        progress.setAttribute('aria-valuenow', String(currentStep + 1));
+        progressFill.style.width = `${((currentStep + 1) / panels.length) * 100}%`;
+        previousButton.hidden = currentStep === 0;
+        nextButton.textContent = currentStep === panels.length - 1 ? 'Complete setup' : 'Next';
+        const activeInput = panels[currentStep].querySelector('input, select, textarea');
+        if (activeInput) activeInput.focus();
+      }
+
+      function saveCurrentStep() {
+        if (currentStep === 0) {
+          const companyInput = form.elements.businessCompanyName;
+          companyInput.value = companyInput.value.trim();
+          if (!companyInput.reportValidity()) return false;
+          state.businessCompanyName = companyInput.value;
+        } else if (currentStep === 1) {
+          if (openDayPreset.value === 'custom') {
+            state.openDays = [...form.querySelectorAll('input[name="openDay"]:checked')].map((input) => input.value);
+            if (!state.openDays.length) {
+              message.textContent = 'Select at least one custom day you are open.';
+              form.querySelector('input[name="openDay"]').focus();
+              return false;
+            }
+          } else {
+            state.openDays = presetDays[openDayPreset.value] || presetDays['6'];
+          }
+        } else {
+          const input = panels[currentStep].querySelector('input, select, textarea');
+          input.value = input.value.trim();
+          if (!input.reportValidity()) return false;
+          if (input.name === 'businessPhone' && !/^\+?[0-9\s().-]{7,25}$/.test(input.value)) {
+            message.textContent = 'Enter a valid phone number using digits and common separators.';
+            input.focus();
+            return false;
+          }
+          state[input.name] = input.value;
+          if (currentStep === 3 && state.closingTime <= state.openingTime) {
+            message.textContent = 'Closing time must be later than opening time.';
+            input.focus();
+            return false;
+          }
+        }
+        sessionStorage.setItem('cloudwise-hosted-business-details', JSON.stringify(state));
+        message.textContent = '';
+        return true;
+      }
+
+      restoreFields();
+      openDayPreset.addEventListener('change', () => {
+        syncCustomDaysVisibility();
+        if (openDayPreset.value !== 'custom') {
+          const preset = presetDays[openDayPreset.value] || presetDays['6'];
+          form.querySelectorAll('input[name="openDay"]').forEach((checkbox) => {
+            checkbox.checked = preset.includes(checkbox.value);
+          });
+        }
+      });
+
+      renderStep();
+
+      previousButton.addEventListener('click', () => {
+        if (currentStep > 0) {
+          currentStep -= 1;
+          message.textContent = '';
+          renderStep();
+        }
+      });
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!saveCurrentStep()) return;
+        if (currentStep < panels.length - 1) {
+          currentStep += 1;
+          renderStep();
+          return;
+        }
+
+        hostedPlatform.businessDetails = {
+          companyName: state.businessCompanyName,
+          openDays: state.openDays,
+          openingTime: state.openingTime,
+          closingTime: state.closingTime,
+          phone: state.businessPhone,
+          address: state.businessAddress,
+          monthlyHostingCost: Number(hostedPlatform.estimatedMonthlyCost || 0),
+          hostingCostCurrency: 'USD',
+          hostingDurationMonths: 1
+        };
+        sessionStorage.setItem('cloudwise-hosted-platform', JSON.stringify(hostedPlatform));
+        const dashboardQuery = new URLSearchParams(params);
+        if (!dashboardQuery.has('name')) dashboardQuery.set('name', 'CloudWise user');
+        if (!dashboardQuery.has('role')) dashboardQuery.set('role', 'user');
+        dashboardQuery.set('companyName', state.businessCompanyName);
+        dashboardQuery.set('hosting', 'true');
+        window.location.href = `dashboard.html?${dashboardQuery.toString()}`;
+      });
+    }
+  </script>
+  <script src="user-profile.js"></script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

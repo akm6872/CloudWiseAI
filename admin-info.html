@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Admin Information</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <script src="admin-guard.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f0f4f8; color: #1e293b; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+    .top-bar { position: absolute; top: 20px; right: 20px; }
+    .theme-toggle { background: #e2e8f0; border: 1px solid #cbd5e1; color: #0f172a; padding: 8px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 40px; width: min(620px, calc(100% - 32px)); box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+    .tag { font-size: 11px; color: #087f5b; font-weight: 700; letter-spacing: .5px; display: inline-block; margin-bottom: 20px; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    .intro { color: #64748b; font-size: 13px; line-height: 1.4; margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; margin: 24px 0; }
+    th, td { padding: 14px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { color: #64748b; font-size: 12px; font-weight: 600; }
+    td { color: #1e293b; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+    .back-link { color: #087f5b; font-size: 13px; text-decoration: none; }
+  </style>
+<link rel="stylesheet" href="languages.css">
+</head>
+<body class="auth-page" data-role="admin">
+  <div class="top-bar"><button class="theme-toggle" type="button">☀️ Light mode</button></div>
+  <main class="card">
+    <span class="tag">CLOUDWISE AI</span>
+    <h1>User information</h1>
+    <p class="intro">Current user details and acquired storage.</p>
+    <table>
+      <thead><tr><th>Name</th><th>Current email</th><th>Storage acquired</th></tr></thead>
+      <tbody><tr><td id="userName">-</td><td id="userEmail">Not provided</td><td id="userStorage">Not available</td></tr></tbody>
+    </table>
+    <a class="back-link" href="login.html">&lt; Back to account selection</a>
+  </main>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const storedProfile = JSON.parse(localStorage.getItem('cloudwiseUserProfile') || '{}');
+    const profile = {
+      name: params.get('name') || storedProfile.name || 'Not provided',
+      email: params.get('email') || storedProfile.email || '',
+      role: params.get('role') || storedProfile.role || 'user',
+      storage: params.get('storage') || storedProfile.storage || 'Not available'
+    };
+    localStorage.setItem('cloudwiseUserProfile', JSON.stringify(profile));
+    document.getElementById('userName').textContent = profile.name;
+    if (profile.email) document.getElementById('userEmail').textContent = profile.email;
+    document.getElementById('userStorage').textContent = profile.storage;
+  </script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

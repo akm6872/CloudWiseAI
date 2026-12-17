@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Hosted platform setup</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="theme.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: #f0f4f8;
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+    }
+
+    .theme-toggle {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--theme-card);
+      border: 1px solid var(--theme-border);
+      border-radius: 8px;
+      padding: 32px;
+      width: min(620px, 100%);
+      box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    }
+
+    .tag {
+      font-size: 11px;
+      color: #087f5b;
+      font-weight: 700;
+      letter-spacing: .5px;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .tag i {
+      margin-right: 6px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .intro {
+      color: var(--theme-muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .hosting-categories {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .hosting-category {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px;
+      border: 1px solid var(--theme-border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .hosting-category:has(input:checked) {
+      border-color: #0d8a6a;
+      background: var(--theme-line);
+    }
+
+    .hosting-category input {
+      margin-top: 2px;
+      accent-color: #0d8a6a;
+    }
+
+    .hosting-category strong,
+    .hosting-category span {
+      display: block;
+    }
+
+    .hosting-category strong {
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    .hosting-category span {
+      color: var(--theme-muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .hosting-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+
+    .hosting-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border: 1px solid var(--theme-border);
+      border-radius: 999px;
+      background: var(--theme-control);
+      color: var(--theme-text);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .hosting-summary-pill::before {
+      content: "✓";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #0d8a6a;
+      color: white;
+      font-size: 9px;
+    }
+
+    .hosting-examples {
+      margin: -4px 0 16px;
+      padding: 12px;
+      border: 1px solid var(--theme-border);
+      border-radius: 6px;
+      background: var(--theme-control);
+    }
+
+    .hosting-examples[hidden] {
+      display: none;
+    }
+
+    .hosting-examples-intro {
+      color: var(--theme-muted);
+      font-size: 11px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .hosting-example-group + .hosting-example-group {
+      margin-top: 12px;
+    }
+
+    .hosting-example-group h2 {
+      color: var(--theme-text);
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .hosting-example-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .hosting-example-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border: 1px solid var(--theme-border);
+      border-radius: 999px;
+      background: var(--theme-card);
+      color: var(--theme-text);
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+
+    .hosting-example-option:hover,
+    .hosting-example-option[aria-pressed="true"] {
+      border-color: #0d8a6a;
+      background: #0d8a6a;
+      color: #fff;
+    }
+
+    .hosting-example-option:focus-visible {
+      outline: 2px solid #20c997;
+      outline-offset: 2px;
+    }
+
+    .hosting-example-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .hosting-example-name {
+      overflow-wrap: anywhere;
+    }
+
+    .hosting-example-region {
+      font-size: 9px;
+      opacity: .75;
+      white-space: nowrap;
+    }
+
+    .company-logo {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      flex-shrink: 0;
+      background: #fff;
+      border-radius: 3px;
+    }
+
+    .brand-mark {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #fff;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #0d8a6a, #10b981);
+    }
+
+    .hosting-example-cost {
+      color: #0d8a6a;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .hosting-example-option:hover .hosting-example-cost,
+    .hosting-example-option[aria-pressed="true"] .hosting-example-cost {
+      color: #fff;
+    }
+
+    .hosting-field {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .hosting-field label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hosting-field input,
+    .hosting-field textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--theme-border);
+      border-radius: 6px;
+      background: var(--theme-card);
+      color: var(--theme-text);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .hosting-field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .hosting-submit {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      border: 0;
+      border-radius: 6px;
+      background: #0d8a6a;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hosting-submit:hover {
+      background: #10a37f;
+    }
+
+    .hosting-message {
+      min-height: 18px;
+      margin-top: 10px;
+      color: #c0392b;
+      font-size: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .hosting-categories {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+      .hosting-example-option {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+
+<body class="auth-page">
+
+  <details class="profile-menu" data-user-profile>
+    <summary data-profile-name>CloudWise user</summary>
+    <div class="profile-details">
+      <div class="profile-detail">
+        <span class="profile-detail-label">Email</span>
+        <span class="profile-detail-value" data-profile-email>Not provided</span>
+      </div>
+      <div class="profile-detail">
+        <span class="profile-detail-label">Phone</span>
+        <span class="profile-detail-value" data-profile-phone>Not provided</span>
+      </div>
+      <div class="profile-detail">
+        <span class="profile-detail-label">Current country</span>
+        <span class="profile-detail-value" data-profile-country>Not provided</span>
+      </div>
+    </div>
+  </details>
+
+  <div class="top-bar">
+    <button class="theme-toggle" type="button">☀️ Light mode</button>
+  </div>
+
+  <main class="card">
+    <span class="tag">
+      <i class="fa-solid fa-cloud"></i>CLOUDWISE AI
+    </span>
+
+    <h1>Set up your hosted platform</h1>
+
+    <p class="intro">
+      <i class="fa-solid fa-circle-info"
+         style="margin-right:6px;color:#0d8a6a;"></i>
+      Select all the areas your platform supports, then add a name and a short description.
+    </p>
+
+    <form id="hostingForm">
+
+      <div class="hosting-categories" aria-label="Platform categories">
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Food & beverage">
+          <span>
+            <strong>Food & beverage</strong>
+            <span>Restaurants, grocery, recipes, and food delivery</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Clothing & fashion">
+          <span>
+            <strong>Clothing & fashion</strong>
+            <span>Apparel, accessories, tailoring, and fashion retail</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Teaching & education">
+          <span>
+            <strong>Teaching & education</strong>
+            <span>Courses, tutoring, schools, and learning resources</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Health & wellness">
+          <span>
+            <strong>Health & wellness</strong>
+            <span>Clinics, fitness, wellness, and care services</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Retail & e-commerce">
+          <span>
+            <strong>Retail & e-commerce</strong>
+            <span>Online shops, product catalogs, and marketplaces</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Travel & hospitality">
+          <span>
+            <strong>Travel & hospitality</strong>
+            <span>Bookings, lodging, tours, and local experiences</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Professional services" checked>
+          <span>
+            <strong>Professional services</strong>
+            <span>Consulting, finance, legal, and business services</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Home & local services">
+          <span>
+            <strong>Home & local services</strong>
+            <span>Repairs, cleaning, transport, and neighborhood services</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Arts & media">
+          <span>
+            <strong>Arts & media</strong>
+            <span>Creative portfolios, publishing, music, and events</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Community & nonprofit">
+          <span>
+            <strong>Community & nonprofit</strong>
+            <span>Memberships, causes, volunteering, and community groups</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Technology">
+          <span>
+            <strong>Technology</strong>
+            <span>Software, apps, digital products, and IT services</span>
+          </span>
+        </label>
+
+        <label class="hosting-category">
+          <input type="checkbox" name="category" value="Other">
+          <span>
+            <strong>Other</strong>
+            <span>A different type of platform or organization</span>
+          </span>
+        </label>
+
+      </div>
+
+      <div class="hosting-summary" id="hostingSummary" aria-live="polite">
+        <span class="hosting-summary-pill">Professional services</span>
+      </div>
+
+      <section id="hostingExamples"
+               class="hosting-examples"
+               aria-label="Illustrative platform examples"
+               aria-live="polite">
+
+        <p class="hosting-examples-intro">
+          Examples are illustrative only. These companies are not verified CloudWise AI customers or partners. Logo availability and licensing vary. Select a company to prefill the editable details below.
+        </p>
+
+        <div id="hostingExampleGroups"></div>
+      </section>
+
+      <div class="hosting-field">
+        <label for="platformName">
+          <i class="fa-solid fa-building"
+             style="margin-right:6px;color:#0d8a6a;"></i>
+          Platform name
+        </label>
+        <input id="platformName"
+               name="platformName"
+               type="text"
+               maxlength="80"
+               placeholder="e.g. Green Market"
+               required>
+      </div>
+
+      <div class="hosting-field">
+        <label for="platformDescription">
+          <i class="fa-solid fa-file-lines"
+             style="margin-right:6px;color:#0d8a6a;"></i>
+          What does your platform do?
+        </label>
+        <textarea id="platformDescription"
+                  name="platformDescription"
+                  maxlength="500"
+                  placeholder="Describe the services or products your platform offers."></textarea>
+      </div>
+
+      <button class="hosting-submit" type="submit">
+        <i class="fa-solid fa-arrow-right" style="margin-right:6px;"></i>
+        Continue to business details
+      </button>
+
+      <p id="hostingMessage"
+         class="hosting-message"
+         role="status"
+         aria-live="polite"></p>
+
+    </form>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    const context = ['name', 'email', 'role', 'countryCode', 'country', 'phone']
+      .reduce((query, key) => {
+        const value = params.get(key);
+        if (value) query.set(key, value);
+        return query;
+      }, new URLSearchParams());
+
+    const hostingForm = document.getElementById('hostingForm');
+    const hostingMessage = document.getElementById('hostingMessage');
+    const hostingExamples = document.getElementById('hostingExamples');
+    const hostingExampleGroups = document.getElementById('hostingExampleGroups');
+    const hostingSummary = document.getElementById('hostingSummary');
+
+    const platformNameInput = hostingForm.elements.platformName;
+    const platformDescriptionInput = hostingForm.elements.platformDescription;
+
+    const platformExamples = {
+      'Food & beverage': [
+        {
+          name: 'DoorDash',
+          logo: 'doordash',
+          region: 'International',
+          monthlyCost: 1200,
+          description: 'Online food ordering and delivery marketplace connecting customers with restaurants.'
+        },
+        {
+          name: 'Uber Eats',
+          logo: 'ubereats',
+          region: 'International',
+          monthlyCost: 1100,
+          description: 'Food ordering and delivery platform connecting customers with local restaurants.'
+        },
+        {
+          name: 'Zomato',
+          logo: 'zomato',
+          region: 'Indian',
+          monthlyCost: 1200,
+          description: 'Indian food discovery, restaurant listing, and food ordering platform.'
+        },
+        {
+          name: 'Swiggy',
+          logo: 'swiggy',
+          region: 'Indian',
+          monthlyCost: 950,
+          description: 'Indian food ordering, delivery, and convenience services platform.'
+        },
+        {
+          name: 'EatSure',
+          logo: 'eatsure',
+          region: 'Indian',
+          monthlyCost: 1050,
+          description: 'Indian online food ordering platform offering food from multiple restaurant brands.'
+        }
+      ],
+
+      'Clothing & fashion': [
+        {
+          name: 'H&M',
+          logo: 'hm',
+          region: 'International',
+          monthlyCost: 1600,
+          description: 'International fashion retailer selling clothing and accessories.'
+        },
+        {
+          name: 'Zara',
+          logo: 'zara',
+          region: 'International',
+          monthlyCost: 1750,
+          description: 'International fashion retailer offering clothing, footwear, and accessories.'
+        },
+        {
+          name: 'Myntra',
+          logo: 'myntra',
+          region: 'Indian',
+          monthlyCost: 1700,
+          description: 'Indian online fashion and lifestyle marketplace.'
+        },
+        {
+          name: 'AJIO',
+          logo: 'ajio',
+          region: 'Indian',
+          monthlyCost: 1500,
+          description: 'Indian fashion and lifestyle shopping platform.'
+        },
+        {
+          name: 'Fabindia',
+          logo: 'fabindia',
+          region: 'Indian',
+          monthlyCost: 1450,
+          description: 'Indian retail brand specializing in clothing, home furnishings, and lifestyle products.'
+        }
+      ],
+
+      'Teaching & education': [
+        {
+          name: 'Coursera',
+          logo: 'coursera',
+          region: 'International',
+          monthlyCost: 1800,
+          description: 'Online learning platform offering courses and professional certificates.'
+        },
+        {
+          name: 'Udemy',
+          logo: 'udemy',
+          region: 'International',
+          monthlyCost: 1400,
+          description: 'Online learning marketplace offering courses across many subjects.'
+        },
+        {
+          name: 'Physics Wallah',
+          logo: 'pw',
+          region: 'Indian',
+          monthlyCost: 1250,
+          description: 'Indian education platform providing online courses and exam preparation.'
+        },
+        {
+          name: 'Unacademy',
+          logo: 'unacademy',
+          region: 'Indian',
+          monthlyCost: 1550,
+          description: 'Indian online learning platform offering courses and competitive exam preparation.'
+        },
+        {
+          name: "BYJU'S",
+          logo: 'byjus',
+          region: 'Indian-origin',
+          monthlyCost: 1650,
+          description: 'Indian-origin education technology brand providing digital learning resources.'
+        }
+      ],
+
+      'Health & wellness': [
+        {
+          name: 'Fitbit',
+          logo: 'fitbit',
+          region: 'International',
+          monthlyCost: 1200,
+          description: 'Digital health and fitness platform supporting activity and wellness tracking.'
+        },
+        {
+          name: 'WebMD',
+          logo: 'webmd',
+          region: 'International',
+          monthlyCost: 1400,
+          description: 'Health information platform providing medical information and wellness resources.'
+        },
+        {
+          name: 'Practo',
+          logo: 'practo',
+          region: 'Indian',
+          monthlyCost: 1300,
+          description: 'Indian digital healthcare platform for discovering doctors and healthcare services.'
+        },
+        {
+          name: 'Tata 1mg',
+          logo: 'tata',
+          region: 'Indian',
+          monthlyCost: 1650,
+          description: 'Indian digital healthcare platform for medicines, diagnostics, and health information.'
+        },
+        {
+          name: 'HealthifyMe',
+          logo: 'healthifyme',
+          region: 'Indian',
+          monthlyCost: 1150,
+          description: 'Indian digital health and wellness platform for nutrition and fitness.'
+        }
+      ],
+
+      'Retail & e-commerce': [
+        {
+          name: 'Amazon',
+          logo: 'amazon',
+          region: 'International',
+          monthlyCost: 2200,
+          description: 'Global e-commerce marketplace offering products across multiple categories.'
+        },
+        {
+          name: 'eBay',
+          logo: 'ebay',
+          region: 'International',
+          monthlyCost: 1900,
+          description: 'Online marketplace connecting buyers and sellers of new and used products.'
+        },
+        {
+          name: 'Flipkart',
+          logo: 'flipkart',
+          region: 'Indian',
+          monthlyCost: 2100,
+          description: 'Indian e-commerce marketplace offering products across multiple categories.'
+        },
+        {
+          name: 'Meesho',
+          logo: 'meesho',
+          region: 'Indian',
+          monthlyCost: 1250,
+          description: 'Indian online shopping marketplace connecting customers and sellers.'
+        },
+        {
+          name: 'JioMart',
+          logo: 'jiomart',
+          region: 'Indian',
+          monthlyCost: 1350,
+          description: 'Indian online shopping platform offering groceries and other consumer products.'
+        }
+      ],
+
+      'Travel & hospitality': [
+        {
+          name: 'Airbnb',
+          logo: 'airbnb',
+          region: 'International',
+          monthlyCost: 1750,
+          description: 'Accommodation and experiences marketplace connecting guests with hosts.'
+        },
+        {
+          name: 'Booking.com',
+          logo: 'booking',
+          region: 'International',
+          monthlyCost: 2000,
+          description: 'Online travel platform for accommodation and travel reservations.'
+        },
+        {
+          name: 'MakeMyTrip',
+          logo: 'makemytrip',
+          region: 'Indian',
+          monthlyCost: 1900,
+          description: 'Indian online travel platform for flights, hotels, and holiday packages.'
+        },
+        {
+          name: 'Yatra',
+          logo: 'yatra',
+          region: 'Indian',
+          monthlyCost: 1500,
+          description: 'Indian travel booking platform for flights, hotels, and holiday packages.'
+        },
+        {
+          name: 'IRCTC',
+          logo: 'irctc',
+          region: 'Indian',
+          monthlyCost: 1600,
+          description: 'Indian Railways online ticketing and travel services platform.'
+        }
+      ],
+
+      'Professional services': [
+        {
+          name: 'Deloitte',
+          logo: 'deloitte',
+          region: 'International',
+          monthlyCost: 2600,
+          description: 'Global professional services organization providing consulting and advisory services.'
+        },
+        {
+          name: 'Accenture',
+          logo: 'accenture',
+          region: 'International',
+          monthlyCost: 2500,
+          description: 'Global professional services company providing technology and business consulting.'
+        },
+        {
+          name: 'TCS',
+          logo: 'tcs',
+          region: 'Indian',
+          monthlyCost: 2200,
+          description: 'Indian IT services and consulting company providing enterprise technology solutions.'
+        },
+        {
+          name: 'Infosys',
+          logo: 'infosys',
+          region: 'Indian',
+          monthlyCost: 2100,
+          description: 'Indian technology services and consulting company.'
+        },
+        {
+          name: 'Wipro',
+          logo: 'wipro',
+          region: 'Indian',
+          monthlyCost: 2000,
+          description: 'Indian technology services and business consulting company.'
+        }
+      ],
+
+      'Home & local services': [
+        {
+          name: 'Taskrabbit',
+          logo: 'taskrabbit',
+          region: 'International',
+          monthlyCost: 1400,
+          description: 'Online platform connecting customers with local service providers.'
+        },
+        {
+          name: 'Angi',
+          logo: 'angi',
+          region: 'International',
+          monthlyCost: 1450,
+          description: 'Home services marketplace helping customers find home improvement professionals.'
+        },
+        {
+          name: 'Urban Company',
+          logo: 'urbancompany',
+          region: 'Indian',
+          monthlyCost: 1500,
+          description: 'Indian platform for booking home and personal services.'
+        },
+        {
+          name: 'NoBroker',
+          logo: 'nobroker',
+          region: 'Indian',
+          monthlyCost: 1250,
+          description: 'Indian property platform offering real estate and home-related services.'
+        },
+        {
+          name: 'Sulekha',
+          logo: 'sulekha',
+          region: 'Indian',
+          monthlyCost: 1100,
+          description: 'Indian local services marketplace connecting customers with service providers.'
+        }
+      ],
+
+      'Arts & media': [
+        {
+          name: 'Spotify',
+          logo: 'spotify',
+          region: 'International',
+          monthlyCost: 1400,
+          description: 'Digital audio streaming platform for music and podcasts.'
+        },
+        {
+          name: 'YouTube',
+          logo: 'youtube',
+          region: 'International',
+          monthlyCost: 1600,
+          description: 'Online video platform for publishing and watching digital content.'
+        },
+        {
+          name: 'JioSaavn',
+          logo: 'jiosaavn',
+          region: 'Indian',
+          monthlyCost: 1150,
+          description: 'Indian music streaming platform offering songs and audio content.'
+        },
+        {
+          name: 'Gaana',
+          logo: 'gaana',
+          region: 'Indian',
+          monthlyCost: 1100,
+          description: 'Indian digital music streaming service.'
+        },
+        {
+          name: 'BookMyShow',
+          logo: 'bookmyshow',
+          region: 'Indian',
+          monthlyCost: 1350,
+          description: 'Indian entertainment platform for booking movie tickets and event experiences.'
+        }
+      ],
+
+      'Community & nonprofit': [
+        {
+          name: 'GoFundMe',
+          logo: 'gofundme',
+          region: 'International',
+          monthlyCost: 950,
+          description: 'Online fundraising platform supporting personal and charitable causes.'
+        },
+        {
+          name: 'Kickstarter',
+          logo: 'kickstarter',
+          region: 'International',
+          monthlyCost: 1150,
+          description: 'Crowdfunding platform for creative projects and new ideas.'
+        },
+        {
+          name: 'Give.do',
+          logo: 'give',
+          region: 'Indian',
+          monthlyCost: 950,
+          description: 'Indian nonprofit fundraising platform supporting charitable causes.'
+        },
+        {
+          name: 'Ketto',
+          logo: 'ketto',
+          region: 'Indian',
+          monthlyCost: 1050,
+          description: 'Indian crowdfunding platform for medical, social, and charitable fundraising.'
+        },
+        {
+          name: 'Milaap',
+          logo: 'milaap',
+          region: 'Indian',
+          monthlyCost: 1000,
+          description: 'Indian crowdfunding platform supporting personal and social causes.'
+        }
+      ],
+
+      'Technology': [
+        {
+          name: 'GitHub',
+          logo: 'github',
+          region: 'International',
+          monthlyCost: 1800,
+          description: 'Software development platform for code hosting and collaboration.'
+        },
+        {
+          name: 'Microsoft Azure',
+          logo: 'azure',
+          region: 'International',
+          monthlyCost: 2400,
+          description: 'Cloud computing platform for building and managing applications.'
+        },
+        {
+          name: 'Zoho',
+          logo: 'zoho',
+          region: 'Indian',
+          monthlyCost: 1650,
+          description: 'Indian technology company providing business software and cloud applications.'
+        },
+        {
+          name: 'Freshworks',
+          logo: 'freshworks',
+          region: 'Indian-origin',
+          monthlyCost: 1750,
+          description: 'Software company founded in India providing customer and employee experience software.'
+        },
+        {
+          name: 'BrowserStack',
+          logo: 'browserstack',
+          region: 'Indian-origin',
+          monthlyCost: 1850,
+          description: 'Technology company founded in India providing browser and application testing tools.'
+        }
+      ],
+
+      'Other': [
+        {
+          name: 'Craigslist',
+          logo: 'craigslist',
+          region: 'International',
+          monthlyCost: 950,
+          description: 'Online classifieds platform for local listings and community services.'
+        },
+        {
+          name: 'Reddit',
+          logo: 'reddit',
+          region: 'International',
+          monthlyCost: 1050,
+          description: 'Online community platform organized around interests and discussions.'
+        },
+        {
+          name: 'OLX India',
+          logo: 'olx',
+          region: 'Indian market',
+          monthlyCost: 1100,
+          description: 'Online classifieds marketplace for buying and selling pre-owned goods in India.'
+        },
+        {
+          name: 'IndiaMART',
+          logo: 'indiamart',
+          region: 'Indian',
+          monthlyCost: 1200,
+          description: 'Indian B2B marketplace connecting businesses, suppliers, and buyers.'
+        },
+        {
+          name: 'Justdial',
+          logo: 'justdial',
+          region: 'Indian',
+          monthlyCost: 1150,
+          description: 'Indian local search platform for discovering businesses and services.'
+        }
+      ]
+    };
+
+    let selectedExample = null;
+
+    function getSelectedCategories() {
+      return [
+        ...hostingForm.querySelectorAll('input[name="category"]:checked')
+      ].map(input => input.value);
+    }
+
+    function syncCategorySummary() {
+      const selectedCategories = getSelectedCategories();
+      hostingSummary.replaceChildren();
+
+      selectedCategories.forEach(category => {
+        const pill = document.createElement('span');
+        pill.className = 'hosting-summary-pill';
+        pill.textContent = category;
+        hostingSummary.appendChild(pill);
+      });
+    }
+
+    function updateExampleSelection() {
+      hostingExampleGroups
+        .querySelectorAll('.hosting-example-option')
+        .forEach(button => {
+          const isSelected = selectedExample &&
+            button.dataset.category === selectedExample.category &&
+            button.dataset.exampleName === selectedExample.name;
+
+          button.setAttribute('aria-pressed', String(Boolean(isSelected)));
+        });
+    }
+
+    function createCompanyLogo(example) {
+      const wrapper = document.createElement('span');
+      wrapper.className = 'brand-mark';
+      wrapper.textContent = example.name.charAt(0).toUpperCase();
+      wrapper.setAttribute('aria-hidden', 'true');
+
+      const logo = document.createElement('img');
+      logo.className = 'company-logo';
+      logo.alt = '';
+      logo.loading = 'lazy';
+      logo.referrerPolicy = 'no-referrer';
+
+      logo.addEventListener('error', () => {
+        logo.replaceWith(wrapper);
+      }, { once: true });
+
+      logo.src = `https://cdn.simpleicons.org/${encodeURIComponent(example.logo)}`;
+
+      return logo;
+    }
+
+    function renderPlatformExamples() {
+      const selectedCategories = getSelectedCategories();
+
+      hostingExampleGroups.replaceChildren();
+
+      selectedCategories.forEach(categoryValue => {
+        const examples = platformExamples[categoryValue];
+
+        if (!examples) return;
+
+        const group = document.createElement('div');
+        group.className = 'hosting-example-group';
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', `${categoryValue} examples`);
+
+        const heading = document.createElement('h2');
+        heading.textContent = categoryValue;
+
+        const options = document.createElement('div');
+        options.className = 'hosting-example-options';
+
+        examples.forEach(example => {
+          const button = document.createElement('button');
+
+          button.type = 'button';
+          button.className = 'hosting-example-option';
+          button.dataset.category = categoryValue;
+          button.dataset.exampleName = example.name;
+          button.setAttribute('aria-pressed', 'false');
+          button.setAttribute(
+            'aria-label',
+            `Use ${example.name} as an illustrative ${categoryValue} platform`
+          );
+
+          const main = document.createElement('span');
+          main.className = 'hosting-example-main';
+
+          main.appendChild(createCompanyLogo(example));
+
+          const name = document.createElement('span');
+          name.className = 'hosting-example-name';
+          name.textContent = example.name;
+
+          const region = document.createElement('span');
+          region.className = 'hosting-example-region';
+          region.textContent = example.region;
+
+          main.append(name, region);
+
+          const cost = document.createElement('span');
+          cost.className = 'hosting-example-cost';
+          cost.textContent =
+            `$${Number(example.monthlyCost).toLocaleString('en-US')}/mo`;
+
+          button.append(main, cost);
+
+          button.addEventListener('click', () => {
+            selectedExample = {
+              category: categoryValue,
+              name: example.name,
+              monthlyCost: example.monthlyCost
+            };
+
+            platformNameInput.value = example.name;
+            platformDescriptionInput.value = example.description;
+
+            hostingMessage.textContent = '';
+            hostingMessage.style.color = '#c0392b';
+
+            updateExampleSelection();
+          });
+
+          options.appendChild(button);
+        });
+
+        group.append(heading, options);
+        hostingExampleGroups.appendChild(group);
+      });
+
+      hostingExamples.hidden =
+        selectedCategories.length === 0 ||
+        hostingExampleGroups.children.length === 0;
+
+      updateExampleSelection();
+    }
+
+    hostingForm
+      .querySelectorAll('input[name="category"]')
+      .forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+          const selectedCategories = getSelectedCategories();
+
+          if (
+            selectedExample &&
+            !selectedCategories.includes(selectedExample.category)
+          ) {
+            selectedExample = null;
+          }
+
+          syncCategorySummary();
+          renderPlatformExamples();
+        });
+      });
+
+    hostingForm.addEventListener('submit', event => {
+      event.preventDefault();
+
+      const platformName = platformNameInput.value.trim();
+
+      if (!platformName) {
+        hostingMessage.style.color = '#c0392b';
+        hostingMessage.textContent = 'Please enter a platform name.';
+        platformNameInput.focus();
+        return;
+      }
+
+      if (getSelectedCategories().length === 0) {
+        hostingMessage.style.color = '#c0392b';
+        hostingMessage.textContent = 'Please select at least one platform category.';
+        return;
+      }
+
+      const formData = new URLSearchParams(context);
+
+      formData.set('platformName', platformName);
+      formData.set(
+        'platformDescription',
+        platformDescriptionInput.value.trim()
+      );
+      formData.set('categories', getSelectedCategories().join(','));
+
+      if (
+        selectedExample &&
+        selectedExample.name === platformName
+      ) {
+        formData.set('example', selectedExample.name);
+        formData.set('monthlyCost', String(selectedExample.monthlyCost));
+      }
+
+      hostingMessage.style.color = '#0d8a6a';
+      hostingMessage.textContent = 'Platform setup saved successfully!';
+
+      window.location.href = 'personal-details.html?' + formData.toString();
+    });
+
+    const themeToggle = document.querySelector('.theme-toggle');
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-theme');
+
+      themeToggle.textContent = isDark
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+    });
+
+    syncCategorySummary();
+    renderPlatformExamples();
+  </script>
+
+<script src="claro.js" defer></script>
+<script src="i18n.js"></script>
+</body>
+</html>

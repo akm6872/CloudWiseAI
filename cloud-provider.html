@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Choose cloud provider</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="theme.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f0f4f8; color: #1e293b; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 24px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 40px; width: min(700px, 100%); box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+    .tag { font-size: 11px; color: #087f5b; font-weight: 700; letter-spacing: .5px; display: inline-block; margin-bottom: 14px; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    .intro { color: #64748b; font-size: 13px; line-height: 1.5; margin-bottom: 24px; }
+    .plan-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+    .plan-metric { padding: 10px; border: 1px solid var(--theme-border); border-radius: 6px; background: var(--theme-control); transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+    .plan-metric span { display: block; color: var(--theme-muted); font-size: 10px; margin-bottom: 4px; }
+    .plan-metric strong { color: var(--theme-text); font-size: 13px; }
+    .metric-label { display: flex; align-items: center; gap: 6px; }
+    .metric-label i { color: #0d8a6a; font-size: 12px; }
+    .rate-note { color: #64748b; font-size: 11px; line-height: 1.5; margin: -10px 0 10px; }
+    .pricing-status { min-height: 17px; margin: 0 0 14px; color: #64748b; font-size: 11px; }
+    .provider-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .provider { display: grid; gap: 8px; min-height: 92px; padding: 14px; border: 1px solid var(--theme-border); border-radius: 6px; background: var(--theme-control); color: var(--theme-text); text-align: left; cursor: pointer; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+    .provider:hover, .provider:focus-visible { border-color: #20c997; outline: none; }
+    .provider.selected { border: 2px solid #0d8a6a; background: var(--provider-selected-bg); }
+    .provider-header { display: flex; align-items: center; gap: 10px; }
+    .provider-icon { width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+    .provider-icon.aws { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .provider-icon.azure { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    .provider-icon.gcp { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .provider-icon.oracle { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .provider-icon.ibm { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .provider-icon.alibaba { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .provider-icon.digitalocean { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .provider-icon.linode { background: linear-gradient(135deg, #4f46e5, #3730a3); }
+    .provider-icon.vultr { background: linear-gradient(135deg, #ec4899, #be185d); }
+    .provider-icon.scaleway { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+    .provider-text { display: grid; gap: 2px; }
+    .provider strong { font-size: 14px; }
+    .provider span { color: #64748b; font-size: 12px; }
+    .provider-rate { color: #087f5b !important; font-size: 11px !important; font-weight: 600; }
+    .provider-source { color: #64748b; font-size: 10px; line-height: 1.4; }
+    .provider-source a { color: inherit; text-decoration: underline; }
+    .continue { width: 100%; margin-top: 18px; padding: 12px; border: 0; border-radius: 6px; background: var(--theme-action-bg); color: var(--theme-action-text); font-weight: 600; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+    .continue:hover { background: var(--theme-action-hover); }
+    .message { min-height: 18px; margin-top: 12px; color: #c0392b; font-size: 12px; }
+    @media (max-width: 560px) { .provider-grid { grid-template-columns: 1fr; } .plan-summary { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+  <style>
+    :root {
+      --provider-selected-bg: #123e35;
+      --theme-border: #cbd5e1;
+      --theme-control: #ffffff;
+      --theme-text: #1e293b;
+      --theme-muted: #64748b;
+      --theme-action-bg: #0d8a6a;
+      --theme-action-text: #ffffff;
+      --theme-action-hover: #087f5b;
+    }
+    html[data-theme='light'] {
+      --provider-selected-bg: #e8faf4;
+      --theme-border: #cbd5e1;
+      --theme-control: #ffffff;
+      --theme-text: #1e293b;
+      --theme-muted: #64748b;
+      --theme-action-bg: #0d8a6a;
+      --theme-action-text: #ffffff;
+      --theme-action-hover: #087f5b;
+    }
+    html[data-theme='dark'] {
+      --provider-selected-bg: #13382f;
+      --theme-border: #334155;
+      --theme-control: #1e293b;
+      --theme-text: #f8fafc;
+      --theme-muted: #94a3b8;
+      --theme-action-bg: #10b981;
+      --theme-action-text: #0f172a;
+      --theme-action-hover: #059669;
+    }
+    html[data-theme='dark'] body {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    html[data-theme='dark'] .card {
+      background: #1e293b;
+      border-color: #334155;
+      box-shadow: 0 4px 20px rgba(0,0,0,.4);
+    }
+    html[data-theme='dark'] .intro,
+    html[data-theme='dark'] .rate-note,
+    html[data-theme='dark'] .pricing-status,
+    html[data-theme='dark'] .provider span,
+    html[data-theme='dark'] .provider-source {
+      color: #94a3b8;
+    }
+    html[data-theme='dark'] .provider {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    html[data-theme='dark'] .provider-rate {
+      color: #34d399 !important;
+    }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body class="auth-page">
+  <!-- Token: 789123 -->
+  <details class="profile-menu" data-user-profile>
+    <summary data-profile-name>CloudWise user</summary>
+    <div class="profile-details">
+      <div class="profile-detail"><span class="profile-detail-label">Email</span><span class="profile-detail-value" data-profile-email>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Phone</span><span class="profile-detail-value" data-profile-phone>Not provided</span></div>
+      <div class="profile-detail"><span class="profile-detail-label">Current country</span><span class="profile-detail-value" data-profile-country>Not provided</span></div>
+    </div>
+  </details>
+  <div class="top-bar"><button class="theme-toggle" type="button">☀️ Light mode</button></div>
+  <main class="card">
+    <span class="tag"><i class="fa-solid fa-cloud"></i> CLOUDWISE AI</span>
+    <h1>Choose your cloud service provider</h1>
+    <p class="intro">Select the provider where you want to store your company data.</p>
+    <div class="plan-summary" aria-label="Storage plan summary">
+      <div class="plan-metric"><span class="metric-label"><i class="fa-solid fa-hard-drive"></i>Required storage</span><strong id="requiredStorage">-</strong></div>
+      <div class="plan-metric"><span class="metric-label"><i class="fa-solid fa-dollar-sign"></i>Provider rate per GB</span><strong id="storageRate">-</strong></div>
+      <div class="plan-metric"><span class="metric-label"><i class="fa-solid fa-clock"></i>Duration</span><strong id="storageDuration">-</strong></div>
+      <div class="plan-metric"><span class="metric-label"><i class="fa-solid fa-chart-column"></i>Your estimated payment</span><strong id="storageTotal">-</strong></div>
+    </div>
+    <p class="rate-note">Prices are in USD for the selected storage type and region. AWS and Azure use their official public price catalogs. Google Cloud uses its official Pricing API when configured. Other prices are estimates from the supplied list. Totals cover storage only and exclude requests, retrieval, data transfer, taxes, and volume discounts.</p>
+    <p id="pricingStatus" class="pricing-status" role="status" aria-live="polite">Loading current provider prices…</p>
+    <form id="providerForm">
+      <div class="provider-grid">
+        <button class="provider" type="button" data-provider="AWS">
+          <div class="provider-header">
+            <span class="provider-icon aws" aria-hidden="true"><i class="fa-brands fa-aws"></i></span>
+            <div class="provider-text"><strong>Amazon Web Services</strong><span>AWS</span></div>
+          </div>
+          <span class="provider-rate">Loading price…</span>
+          <small class="provider-source">Price source pending</small>
+        </button>
+        <button class="provider" type="button" data-provider="Azure">
+          <div class="provider-header">
+            <span class="provider-icon azure" aria-hidden="true"><i class="fa-brands fa-microsoft"></i></span>
+            <div class="provider-text"><strong>Microsoft Azure</strong><span>Azure</span></div>
+          </div>
+          <span class="provider-rate">Loading price…</span>
+          <small class="provider-source">Price source pending</small>
+        </button>
+        <button class="provider" type="button" data-provider="GCP">
+          <div class="provider-header">
+            <span class="provider-icon gcp" aria-hidden="true"><i class="fa-brands fa-google"></i></span>
+            <div class="provider-text"><strong>Google Cloud</strong><span>GCP</span></div>
+          </div>
+          <span class="provider-rate">Loading price…</span>
+          <small class="provider-source">Price source pending</small>
+        </button>
+        <button class="provider" type="button" data-provider="Oracle">
+          <div class="provider-header">
+            <span class="provider-icon oracle" aria-hidden="true"><i class="fa-solid fa-database"></i></span>
+            <div class="provider-text"><strong>Oracle Cloud</strong><span>Oracle Cloud Infrastructure</span></div>
+          </div>
+          <span class="provider-rate">Loading price…</span>
+          <small class="provider-source">Price source pending</small>
+        </button>
+        <button class="provider" type="button" data-provider="IBM">
+          <div class="provider-header">
+            <span class="provider-icon ibm" aria-hidden="true"><i class="fa-solid fa-server"></i></span>
+            <div class="provider-text"><strong>IBM Cloud</strong><span>IBM Cloud</span></div>
+          </div>
+          <span class="provider-rate">Loading price…</span>
+          <small class="provider-source">Price source pending</small>
+        </button>
+        <button class="provider" type="button" data-provider="Alibaba">
+          <div class="provider-header">
+            <span class="provider-icon alibaba" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+            <div class="provider-text"><strong>Alibaba Cloud</strong><span>Alibaba Cloud</span></div>
+          </div>
+          <span class="provider-rate">Loading price…</span>
+          <small class="provider-source">Price source pending</small>
+        </button>
+        <button class="provider" type="button" data-provider="DigitalOcean">
+          <div class="provider-header">
+            <span class="provider-icon digitalocean" aria-hidden="true"><i class="fa-solid fa-cloud"></i></span>
+            <div class="provider-text"><strong>DigitalOcean</strong><span>Simple cloud infrastructure</span></div>
+          </div>
+          <span class="provider-rate">Loading price…</span>
+          <small class="provider-source">Price source pending</small>
+        </button>
+        <button class="provider" type="button" data-provider="Linode">
+          <div class="provider-header">
+            <span class="provider-icon linode" aria-hidden="true"><i class="fa-solid fa-network-wired"></i></span>
+            <div class="provider-text"><strong>Linode</strong><span>Akamai Cloud</span></div>
+          </div>
+          <span class="provider-rate">Loading price…</span>
+          <small class="provider-source">Price source pending</small>
+        </button>
+        <button class="provider" type="button" data-provider="Vultr">
+          <div class="provider-header">
+            <span class="provider-icon vultr" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+            <div class="provider-text"><strong>Vultr</strong><span>High-performance cloud</span></div>
+          </div>
+          <span class="provider-rate">Loading price…</span>
+          <small class="provider-source">Price source pending</small>
+        </button>
+        <button class="provider" type="button" data-provider="Scaleway">
+          <div class="provider-header">
+            <span class="provider-icon scaleway" aria-hidden="true"><i class="fa-solid fa-globe"></i></span>
+            <div class="provider-text"><strong>Scaleway</strong><span>European cloud infrastructure</span></div>
+          </div>
+          <span class="provider-rate">Loading price…</span>
+          <small class="provider-source">Price source pending</small>
+        </button>
+      </div>
+      <button class="continue" type="submit">Continue to dashboard</button>
+      <p id="providerMessage" class="message" role="alert" aria-live="polite"></p>
+    </form>
+  </main>
+  <script src="cloud-provider.js"></script>
+  <script src="user-profile.js"></script>
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

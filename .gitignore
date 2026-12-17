@@ -1,0 +1,9 @@
+.env
+data/.admin_credentials.json
+data/.admin_credentials.json.tmp
+
+backend/.env
+data/.user_accounts.json*
+data/demo_data.json
+backend/instance/
+node_modules/

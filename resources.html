@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="demo-api.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Resource Analytics</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <script src="user-profile.js" defer></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #0b131e; color: #ffffff; display: flex; min-height: 100vh; font-size: 14px; }
+    
+    .sidebar { width: 220px; background: #0c1622; border-right: 1px solid #1a2638; padding: 20px; flex-shrink: 0; }
+    .brand { font-weight: 700; color: #20c997; font-size: 16px; margin-bottom: 30px; display: block; }
+    .nav-list { list-style: none; }
+    .nav-item { margin-bottom: 8px; }
+    .nav-link { color: #8a99ad; text-decoration: none; font-size: 13px; display: block; padding: 10px; border-radius: 6px; }
+    .nav-link:hover, .nav-link.active { color: #ffffff; background: #162232; }
+
+    .main-content { flex-grow: 1; display: flex; flex-direction: column; }
+    header { height: 60px; border-bottom: 1px solid #1a2638; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+    .user-badge { font-size: 12px; background: #162232; padding: 6px 12px; border-radius: 15px; color: #8a99ad; }
+    .user-badge strong { color: #fff; }
+    .content { padding: 30px; }
+
+    .card { background: #111a28; border: 1px solid #1e2d42; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    td, th { padding: 10px; border-bottom: 1px solid #162232; font-size: 13px; text-align: left; }
+    
+    .btn-edit { background: #20c997; color: #06271f; border: 0; padding: 4px 10px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 11px; }
+    .btn-edit:hover { background: #1ba17c; }
+    
+    .currency-select { background: #162232; color: #fff; border: 1px solid #1e2d42; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-bottom: 10px; }
+    
+    .provider-logo { width: 22px; height: 22px; vertical-align: middle; margin-right: 8px; object-fit: contain; border-radius: 3px; }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <span class="brand">CloudWise AI</span>
+    <details class="profile-menu" data-user-profile>
+      <summary data-profile-name>CloudWise user</summary>
+      <div class="profile-details">
+        <div class="profile-detail"><span class="profile-detail-label">Email</span><span class="profile-detail-value" data-profile-email>Not provided</span></div>
+        <div class="profile-detail"><span class="profile-detail-label">Phone</span><span class="profile-detail-value" data-profile-phone>Not provided</span></div>
+        <div class="profile-detail"><span class="profile-detail-label">Current country</span><span class="profile-detail-value" data-profile-country>Not provided</span></div>
+      </div>
+    </details>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+      <li class="nav-item"><a href="cost.html" class="nav-link">Cost Intelligence</a></li>
+      <li class="nav-item"><a href="resources.html" class="nav-link active">Resource Analytics</a></li>
+      <li class="nav-item"><a href="recommendations.html" class="nav-link">AI Recommendations</a></li>
+      <li class="nav-item"><a href="subscription.html" class="nav-link">Subscription</a></li>
+      <li class="nav-item"><a href="billing.html" class="nav-link">Billing</a></li>
+      <li class="nav-item"><a href="index.html" class="nav-link sign-out-link">Sign out</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <header>
+      <div></div>
+      <div class="user-badge">
+        <button class="theme-toggle" type="button">☀️ Light mode</button>
+        Welcome, <strong id="userNameDisplay">Abhijeet Shinde</strong> &nbsp;|&nbsp; Demo data — no credentials used
+      </div>
+    </header>
+
+    <div class="content">
+      <h2 style="margin-bottom: 20px; font-weight: 600;">Resource & Cost Analytics</h2>
+      
+      <div class="grid-2">
+        <div class="card">
+          <h4>Cost & Usage Prediction Graph</h4>
+          <div style="height: 220px; background: #0c1622; margin-top: 15px; border-radius: 4px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #8a99ad;">
+              <span>Projected Growth trend</span>
+              <span style="color: #20c997;" id="activeProviderLabel">Provider: Amazon Web Services (AWS)</span>
+            </div>
+            <!-- Simple SVG Trend Graph Simulation -->
+            <svg width="100%" height="130" viewBox="0 0 500 130" preserveAspectRatio="none">
+              <path d="M 0 100 Q 125 40, 250 70 T 500 20" fill="none" stroke="#20c997" stroke-width="2.5"></path>
+              <path d="M 0 100 Q 125 40, 250 70 T 500 20 L 500 130 L 0 130 Z" fill="rgba(32, 201, 151, 0.08)"></path>
+            </svg>
+            <div style="font-size: 11px; color: #20c997; display: flex; justify-content: space-between;">
+              <span>Month 1</span><span>Month 6</span><span>Month 12 (Predicted)</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <h4 style="margin: 0;">Selected Provider Pricing</h4>
+              <select id="currencySelector" class="currency-select" onchange="updateCurrency()">
+                <option value="INR">INR (₹)</option>
+                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+            <table>
+              <tr>
+                <td>Chosen Provider <button class="btn-edit" onclick="editProvider()" style="margin-left: 6px;">Edit</button></td>
+                <td style="text-align: right; font-weight: bold;" id="providerNameVal">
+                  <span id="providerDisplayContainer"><img id="providerLogoImg" class="provider-logo" src="https://images.credly.com/images/0063460e-acce-4887-bc5e-99e09dffefc3/amazon-web-services.png" alt="AWS"> <span id="providerText">Amazon Web Services (AWS)</span></span>
+                </td>
+              </tr>
+              <tr>
+                <td>Storage Volume <button class="btn-edit" onclick="editStorage()">Edit</button></td>
+                <td style="text-align: right; font-weight: bold;"><span id="plannedStorageVal">15</span> GB</td>
+              </tr>
+              <tr>
+                <td>Rate per GB</td>
+                <td style="text-align: right; font-weight: bold;" id="ratePerGbVal">$0.023 / mo</td>
+              </tr>
+              <tr>
+                <td>Estimated Total / mo</td>
+                <td style="text-align: right; font-weight: bold; color: #20c997;" id="estimatedTotalVal">$0.35</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="card">
+            <h4>AI Growth & Scaling Prediction</h4>
+            <p style="font-size: 12px; color: #8a99ad; margin-top: 5px;">Based on your current upload velocity of <strong id="uploadVelocityVal">15 GB</strong>, expected storage expansion is <strong style="color: #fff;">+42%</strong> over the next quarter.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let baseRateUSD = 0.023;
+    let currentStorage = 15;
+    let currentProvider = 'Amazon Web Services (AWS)';
+    
+    const exchangeRates = {
+      USD: { symbol: '$', rate: 1 },
+      INR: { symbol: '₹', rate: 86.5 },
+      EUR: { symbol: '€', rate: 0.92 }
+    };
+
+    const providerMap = {
+      'Amazon Web Services (AWS)': { rate: 0.023, logo: 'https://images.credly.com/images/0063460e-acce-4887-bc5e-99e09dffefc3/amazon-web-services.png' },
+      'Microsoft Azure': { rate: 0.022, logo: 'https://cdn.iconscout.com/icon/free/png-256/free-azure-logo-icon-download-in-svg-png-gif-file-formats--cloud-computing-brand-vol-5-pack-logos-icons-30302.png' },
+      'Google Cloud': { rate: 0.020, logo: 'https://cdn.iconscout.com/icon/free/png-256/free-google-cloud-logo-icon-download-in-svg-png-gif-file-formats--cloud-hosting-brand-development-tools-pack-logos-icons-3216335.png' },
+      'Oracle Cloud': { rate: 0.025, logo: 'https://cdn.iconscout.com/icon/free/png-256/free-oracle-logo-icon-download-in-svg-png-gif-file-formats--company-brand-vol-7-pack-logos-icons-303157.png' },
+      'IBM Cloud': { rate: 0.025, logo: 'https://cdn.iconscout.com/icon/free/png-256/free-ibm-logo-icon-download-in-svg-png-gif-file-formats--technology-company-brand-vol-6-pack-logos-icons-303154.png' },
+      'Alibaba Cloud': { rate: 0.022, logo: 'https://cdn.iconscout.com/icon/free/png-256/free-alibaba-logo-icon-download-in-svg-png-gif-file-formats--technology-social-media-company-vol-3-pack-logos-icons-303144.png' },
+      'DigitalOcean': { rate: 0.020, logo: 'https://cdn.iconscout.com/icon/free/png-256/free-digitalocean-logo-icon-download-in-svg-png-gif-file-formats--technology-company-brand-vol-5-pack-logos-icons-303025.png' },
+      'Linode': { rate: 0.020, logo: 'https://assets.stickpng.com/images/629731eb93a8907ac946892e.png' },
+      'Vultr': { rate: 0.020, logo: 'https://cdn.iconscout.com/icon/free/png-256/free-vultr-logo-icon-download-in-svg-png-gif-file-formats--company-brand-vol-7-pack-logos-icons-303274.png' },
+      'Scaleway': { rate: 0.019, logo: 'https://www.scaleway.com/en/static/favicon-32x32.png' }
+    };
+
+    function recalculateCosts() {
+      const currencyKey = document.getElementById('currencySelector').value;
+      const curr = exchangeRates[currencyKey];
+      
+      const totalUSD = currentStorage * baseRateUSD;
+      const convertedTotal = (totalUSD * curr.rate).toFixed(2);
+      const convertedRate = (baseRateUSD * curr.rate).toFixed(3);
+
+      const provData = providerMap[currentProvider] || { rate: baseRateUSD, logo: 'https://images.credly.com/images/0063460e-acce-4887-bc5e-99e09dffefc3/amazon-web-services.png' };
+
+      document.getElementById('providerNameVal').innerHTML = `<span id="providerDisplayContainer"><img id="providerLogoImg" class="provider-logo" src="${provData.logo}" alt=""> <span id="providerText">${currentProvider}</span></span>`;
+      document.getElementById('activeProviderLabel').textContent = 'Provider: ' + currentProvider;
+      document.getElementById('plannedStorageVal').textContent = currentStorage;
+      document.getElementById('uploadVelocityVal').textContent = currentStorage + ' GB';
+      document.getElementById('ratePerGbVal').textContent = `${curr.symbol}${convertedRate} / mo`;
+      document.getElementById('estimatedTotalVal').textContent = `${curr.symbol}${convertedTotal}`;
+    }
+
+    function updateCurrency() {
+      recalculateCosts();
+    }
+
+    function editStorage() {
+      const newStorage = prompt("Enter new storage volume (GB):", currentStorage);
+      if (newStorage !== null && !isNaN(newStorage) && newStorage.trim() !== "") {
+        currentStorage = parseFloat(newStorage);
+        sessionStorage.setItem('cloudwisePlannedStorage', currentStorage + ' GB');
+        recalculateCosts();
+      }
+    }
+
+    function editProvider() {
+      const newProv = prompt("Enter cloud service provider name (e.g., Amazon Web Services (AWS), Microsoft Azure, Google Cloud, DigitalOcean):", currentProvider);
+      if (newProv !== null && newProv.trim() !== "") {
+        currentProvider = newProv.trim();
+        if (providerMap[currentProvider]) {
+          baseRateUSD = providerMap[currentProvider].rate;
+        }
+        sessionStorage.setItem('cloudwiseProviderName', currentProvider);
+        recalculateCosts();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      
+      const dynamicUser = urlParams.get('user') || sessionStorage.getItem('cloudwiseUserName');
+      if (dynamicUser) {
+        document.getElementById('userNameDisplay').textContent = dynamicUser;
+      }
+
+      const customStorage = urlParams.get('storage') || sessionStorage.getItem('cloudwisePlannedStorage');
+      if (customStorage) {
+        const parsedNum = parseFloat(customStorage);
+        if (!isNaN(parsedNum)) {
+          currentStorage = parsedNum;
+        }
+      }
+
+      const providerParam = urlParams.get('provider') || urlParams.get('name') || sessionStorage.getItem('cloudwiseProviderName');
+      if (providerParam) {
+        currentProvider = providerParam;
+        if (providerMap[currentProvider]) {
+          baseRateUSD = providerMap[currentProvider].rate;
+        }
+      }
+
+      const rateParam = urlParams.get('rate');
+      if (rateParam) {
+        const parsedRate = parseFloat(rateParam.replace(/[^0-9.]/g, ''));
+        if (!isNaN(parsedRate)) {
+          baseRateUSD = parsedRate;
+        }
+      }
+
+      recalculateCosts();
+    });
+  </script>
+
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Recommendations</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <script src="user-profile.js" defer></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #0b131e; color: #ffffff; display: flex; min-height: 100vh; font-size: 14px; }
+    
+    .sidebar { width: 220px; background: #0c1622; border-right: 1px solid #1a2638; padding: 20px; flex-shrink: 0; }
+    .brand { font-weight: 700; color: #20c997; font-size: 16px; margin-bottom: 30px; display: block; }
+    .nav-list { list-style: none; }
+    .nav-item { margin-bottom: 8px; }
+    .nav-link { color: #8a99ad; text-decoration: none; font-size: 13px; display: block; padding: 10px; border-radius: 6px; }
+    .nav-link:hover, .nav-link.active { color: #ffffff; background: #162232; }
+
+    .main-content { flex-grow: 1; display: flex; flex-direction: column; }
+    header { height: 60px; border-bottom: 1px solid #1a2638; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+    .user-badge { font-size: 12px; background: #162232; padding: 6px 12px; border-radius: 15px; color: #8a99ad; }
+    .user-badge strong { color: #fff; }
+    .content { padding: 30px; }
+
+    .card { background: #111a28; border: 1px solid #1e2d42; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+    .btn-outline { background: transparent; border: 1px solid #2a3c54; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+    .btn-outline:hover { border-color: #20c997; color: #20c997; }
+  </style>
+<script defer src="session-watch.js"></script><link rel="stylesheet" href="languages.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <span class="brand">CloudWise AI</span>
+    <details class="profile-menu" data-user-profile>
+      <summary data-profile-name>CloudWise user</summary>
+      <div class="profile-details">
+        <div class="profile-detail"><span class="profile-detail-label">Email</span><span class="profile-detail-value" data-profile-email>Not provided</span></div>
+        <div class="profile-detail"><span class="profile-detail-label">Phone</span><span class="profile-detail-value" data-profile-phone>Not provided</span></div>
+        <div class="profile-detail"><span class="profile-detail-label">Current country</span><span class="profile-detail-value" data-profile-country>Not provided</span></div>
+      </div>
+    </details>
+    <ul class="nav-list">
+      <li class="nav-item"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+      <li class="nav-item"><a href="cost.html" class="nav-link">Cost Intelligence</a></li>
+      <li class="nav-item"><a href="resources.html" class="nav-link">Resource Analytics</a></li>
+      <li class="nav-item"><a href="recommendations.html" class="nav-link active">AI Recommendations</a></li>
+      <li class="nav-item"><a href="alerts.html" class="nav-link">Alerts & Anomalies</a></li>
+      <li class="nav-item" style="margin-top: 20px;"><a href="storage-choice.html" class="nav-link">Settings</a></li>
+      <li class="nav-item"><a href="index.html" class="nav-link sign-out-link">Sign out</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <header>
+      <div></div>
+      <div class="user-badge">
+        <button class="theme-toggle" type="button">☀️ Light mode</button>
+        Welcome, <strong>Abhijeet Shinde</strong> &nbsp;|&nbsp; Demo data — no credentials used
+      </div>
+    </header>
+
+    <div class="content">
+      <h2 style="margin-bottom: 20px; font-weight: 600;">Recommendations</h2>
+      
+      <div class="grid-2">
+        <div class="card">
+          <h4 style="margin-bottom: 15px;">AI Recommendations</h4>
+          
+          <div style="border: 1px solid #1e2d42; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
+            <p style="font-weight: bold;">Resize EC2-PROD-01 &rarr; smaller instance</p>
+            <p style="font-size: 12px; color: #8a99ad; margin: 6px 0;">CPU 21% and RAM 28% low for 14 days</p>
+            <p style="font-size: 13px; margin-bottom: 12px;">Estimated saving: <strong style="color: #20c997;">$1,389.00</strong></p>
+            <button class="btn-outline">Explain</button>
+          </div>
+
+          <div style="border: 1px solid #1e2d42; padding: 15px; border-radius: 6px;">
+            <p style="font-weight: bold;">Resize CACHE-01 &rarr; smaller instance</p>
+            <p style="font-size: 12px; color: #8a99ad; margin: 6px 0;">CPU 12% and RAM 15% low for 14 days</p>
+            <p style="font-size: 13px; margin-bottom: 12px;">Estimated saving: <strong style="color: #20c997;">$38.00</strong></p>
+            <button class="btn-outline">Explain</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Explainability</h4>
+          <p style="font-size: 13px; color: #8a99ad; margin-top: 10px; line-height: 1.5;">
+            The model looked at 14 days of CPU and RAM; low utilization suggests downsizing safely while keeping headroom.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>

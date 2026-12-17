@@ -1,0 +1,12 @@
+{
+  "name": "cloudwise-ai-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CloudWise AI demo backend and data layer",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "nodemailer": "^7.0.13"
+  }
+}

@@ -1,0 +1,13 @@
+body .language-selector {position:relative;display:inline-block;flex:none;z-index:10001;vertical-align:middle;margin-inline-end:6px}
+body .language-selector.floating-language {position:fixed;right:14px;bottom:18px;left:auto;top:auto}
+body .floating-language:has(+ #claroToggle),body:has(#claroToggle) .floating-language{bottom:84px}
+body .language-selector button {font:500 13px/1.45 system-ui,sans-serif;letter-spacing:normal;text-transform:none;cursor:pointer;white-space:nowrap;min-height:34px;width:auto;margin:0}
+body .language-selector .language-trigger{display:inline-flex;align-items:center;gap:6px;color:var(--theme-text,#edfaff);background:var(--theme-card,#112735);border:1px solid #498887;border-radius:9px;padding:6px 10px}
+body .language-selector .language-menu{display:none;position:absolute;right:0;left:auto;top:calc(100% + 6px);width:155px;background:#112735!important;border:1px solid #47716f;border-radius:12px;padding:5px;box-shadow:0 10px 32px #0004;max-height:65vh;overflow:auto}
+body .language-selector.open .language-menu{display:grid}
+body .language-selector.floating-language .language-menu{bottom:calc(100% + 6px);top:auto}
+body .language-selector .language-menu button{color:#eafafa!important;background:transparent!important;text-align:left;padding:8px 12px;border:0;border-radius:7px;width:100%}
+body .language-selector .language-menu button:is(:hover,:focus,.selected){background:#17665f!important;color:#fff!important}
+html:not([lang=en]) :is(button:not(.language-trigger),.track-btn,.choice-title,.choice-description,.nav-link){white-space:normal;height:auto;overflow-wrap:anywhere}
+html:not([lang=en]) :is(h1,h2,h3,label,.intro,.account-choice){overflow-wrap:anywhere}
+@media print{.language-selector{display:none!important}}

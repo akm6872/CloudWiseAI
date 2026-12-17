@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudWise AI - Admin Access Gate</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <style>
+    :root {
+      --bg: #080d18;
+      --card-bg: rgba(15, 24, 39, .82);
+      --card-border: rgba(154, 181, 205, .15);
+      --text-main: #f3f7fb;
+      --text-muted: #9aaabc;
+      --accent: #35d39a;
+      --accent-hover: #21b982;
+      --input-bg: rgba(20, 32, 49, .72);
+      --input-border: rgba(154, 181, 205, .25);
+      --error-color: #ff6b6b;
+      --success-color: #35d39a;
+    }
+
+    html[data-theme='light'] {
+      --bg: #f2f7f7;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-border: rgba(44, 83, 94, 0.15);
+      --text-main: #142b35;
+      --text-muted: #5c707a;
+      --accent: #128b67;
+      --accent-hover: #087653;
+      --input-bg: #ffffff;
+      --input-border: rgba(44, 83, 94, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      position: absolute;
+      top: 24px;
+      right: max(28px, calc((100vw - 1180px) / 2));
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-toggle,
+    .language-trigger {
+      min-height: 40px;
+      padding: 0 13px;
+      border: 1px solid var(--card-border) !important;
+      border-radius: 12px !important;
+      background: var(--card-bg) !important;
+      color: var(--text-main) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .08);
+      backdrop-filter: blur(16px);
+      font: inherit;
+      font-size: 12px !important;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+    }
+
+    .theme-toggle:hover,
+    .language-trigger:hover {
+      border-color: var(--accent) !important;
+    }
+
+    .admin-card {
+      width: min(440px, 100%);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(16px);
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--text-main);
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #06271f;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .toggle-link {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .toggle-link:hover {
+      text-decoration: underline;
+    }
+
+    .feedback-msg {
+      font-size: 12px;
+      margin-top: 12px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .feedback-msg.error {
+      color: var(--error-color);
+      display: block;
+    }
+
+    .feedback-msg.success {
+      color: var(--success-color);
+      display: block;
+      background: rgba(53, 211, 154, 0.1);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(53, 211, 154, 0.3);
+      word-break: break-all;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+<link rel="stylesheet" href="languages.css">
+</head>
+<body class="auth-page">
+
+  <!-- Top Bar (i18n.js automatically populates language control here) -->
+  <div class="top-bar">
+    <button class="theme-toggle" type="button">☀️ Light mode</button>
+  </div>
+
+  <div class="admin-card">
+    <span class="eyebrow">CloudWise AI • Admin Access</span>
+
+    <!-- SECTION 1: PIN Input Form -->
+    <div id="pinSection">
+      <h1 class="card-title">Enter admin PIN</h1>
+      <p class="card-desc">Enter the admin PIN to continue to the Admin Login screen.</p>
+
+      <form id="pinForm" onsubmit="handlePinSubmit(event)">
+        <div class="form-group">
+          <label class="form-label" for="adminPin">Admin PIN</label>
+          <input type="password" id="adminPin" class="form-input" placeholder="8-digit PIN" maxlength="8" inputmode="numeric" minlength="8" required>
+        </div>
+
+        <button type="submit" class="submit-btn">Continue to Admin Login</button>
+      </form>
+
+      <button type="button" class="toggle-link" onclick="toggleView('recovery')">Forgot PIN / Request Access?</button>
+    </div>
+
+    <!-- SECTION 2: Email Authorization Check -->
+    <div id="recoverySection" class="hidden">
+      <h1 class="card-title">Verify Admin Access</h1>
+      <p class="card-desc">Enter your registered email address to verify administrative authorization and retrieve your PIN.</p>
+
+      <form id="recoveryForm" onsubmit="handleEmailVerify(event)">
+        <div class="form-group">
+          <label class="form-label" for="userEmail">Admin Email Address</label>
+          <input type="email" id="userEmail" class="form-input" placeholder="name@domain.com" required>
+        </div>
+
+        <button type="submit" class="submit-btn">Verify Email</button>
+      </form>
+
+      <!-- Feedback Area -->
+      <div id="feedbackMessage" class="feedback-msg"></div>
+
+      <button type="button" class="toggle-link" onclick="toggleView('pin')">← Back to PIN Login</button>
+    </div>
+  </div>
+
+  <script>
+    // Allowed admin email IDs
+    const AUTHORIZED_EMAILS = [
+      "arya.kawale01@gmail.com",
+      "adityakmetkar44@gmail.com",
+      "shindeabhijeetmukund2023@gmail.com",
+      "dixakumarisingh059@gmail.com"
+    ];
+
+    // Configured Admin PIN
+    
+
+    function toggleView(view) {
+      const pinSec = document.getElementById('pinSection');
+      const recSec = document.getElementById('recoverySection');
+      const feedback = document.getElementById('feedbackMessage');
+
+      feedback.className = 'feedback-msg';
+      feedback.textContent = '';
+
+      if (view === 'recovery') {
+        pinSec.classList.add('hidden');
+        recSec.classList.remove('hidden');
+      } else {
+        recSec.classList.add('hidden');
+        pinSec.classList.remove('hidden');
+      }
+    }
+
+    async function handlePinSubmit(e) {
+      e.preventDefault();
+
+      const pin = document.getElementById('adminPin').value.trim();
+
+      if (!/^\d{8}$/.test(pin)) {
+        alert('Please enter a valid 8-digit Admin PIN.');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/admin/gate', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ accessKey: pin })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.ok) {
+          window.location.href = '/admin-login.html';
+        } else {
+          alert(result.message || 'Invalid Admin PIN.');
+        }
+      } catch (error) {
+        console.error(error);
+        alert('Unable to connect to the server.');
+      }
+    }
+
+    function handleEmailVerify(e) {
+      e.preventDefault();
+      const feedback = document.getElementById('feedbackMessage');
+      feedback.className = 'feedback-msg error';
+      feedback.textContent = 'Please contact the system administrator to recover your access.';
+    }
+  </script>
+
+  <!-- External Script Imports -->
+  <script src="i18n.js"></script>
+  <script src="back-navigation.js"></script>
+<script src="claro.js" defer></script>
+</body>
+</html>
